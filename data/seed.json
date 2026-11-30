@@ -1,0 +1,413 @@
+{
+  "exportedAt": "2026-11-15",
+  "source": "Example data for tests (made up)",
+  "config": {
+    "restDays": 7,
+    "habitSlots": 2
+  },
+  "quests": [
+    {
+      "id": "bread",
+      "title": "Bake a proper loaf of bread",
+      "area": "Home",
+      "weeks": 2,
+      "xp": 100,
+      "status": "queue",
+      "order": 1,
+      "source": "you",
+      "why": "An example goal.",
+      "steps": [
+        {
+          "t": "Buy flour and yeast",
+          "done": false
+        },
+        {
+          "t": "Follow one tested recipe",
+          "done": false
+        },
+        {
+          "t": "Bake three times and compare",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "bike",
+      "title": "Fix up the old bike",
+      "area": "Wheels",
+      "weeks": 2,
+      "xp": 150,
+      "status": "queue",
+      "order": 2,
+      "source": "you",
+      "why": "An example goal.",
+      "steps": [
+        {
+          "t": "Pump the tyres and check the brakes",
+          "done": false
+        },
+        {
+          "t": "Replace the chain",
+          "done": false
+        },
+        {
+          "t": "Ride to the park and back",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "herbs",
+      "title": "Start a windowsill herb garden",
+      "area": "Home",
+      "weeks": 1,
+      "xp": 100,
+      "status": "queue",
+      "order": 3,
+      "source": "you",
+      "why": "An example goal.",
+      "steps": [
+        {
+          "t": "Pick three herbs",
+          "done": false
+        },
+        {
+          "t": "Buy pots and soil",
+          "done": false
+        },
+        {
+          "t": "Plant and water",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "reading-nook",
+      "title": "Set up a reading corner",
+      "area": "Home",
+      "weeks": 2,
+      "xp": 150,
+      "status": "queue",
+      "order": 4,
+      "source": "you",
+      "why": "An example goal.",
+      "steps": [
+        {
+          "t": "Choose the corner",
+          "done": false
+        },
+        {
+          "t": "Find a chair and a lamp",
+          "done": false
+        },
+        {
+          "t": "Shelve the books to read",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "photos",
+      "title": "Organise ten years of photos",
+      "area": "Tech",
+      "weeks": 3,
+      "xp": 200,
+      "status": "queue",
+      "order": 5,
+      "source": "you",
+      "why": "An example goal.",
+      "steps": [
+        {
+          "t": "Gather every phone and drive",
+          "done": false
+        },
+        {
+          "t": "Delete duplicates",
+          "done": false
+        },
+        {
+          "t": "Sort into folders by year",
+          "done": false
+        },
+        {
+          "t": "Back up twice",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "guitar",
+      "title": "Learn five songs on guitar",
+      "area": "Learn",
+      "weeks": 6,
+      "xp": 300,
+      "status": "queue",
+      "order": 6,
+      "source": "you",
+      "why": "An example goal.",
+      "steps": [
+        {
+          "t": "Tune and restring",
+          "done": false
+        },
+        {
+          "t": "Learn the basic chords",
+          "done": false
+        },
+        {
+          "t": "Practise ten minutes a day",
+          "done": false
+        },
+        {
+          "t": "Play the five songs start to finish",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "closet",
+      "title": "Declutter the closet",
+      "area": "Style",
+      "weeks": 1,
+      "xp": 100,
+      "status": "queue",
+      "order": 7,
+      "source": "you",
+      "why": "An example goal.",
+      "steps": [
+        {
+          "t": "Take everything out",
+          "done": false
+        },
+        {
+          "t": "Keep, donate or bin",
+          "done": false
+        },
+        {
+          "t": "Put back what stays",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "hike",
+      "title": "Plan a weekend hike",
+      "area": "Travel",
+      "weeks": 2,
+      "xp": 150,
+      "status": "queue",
+      "order": 8,
+      "source": "you",
+      "why": "An example goal.",
+      "steps": [
+        {
+          "t": "Choose a trail",
+          "done": false
+        },
+        {
+          "t": "Check the gear",
+          "done": false
+        },
+        {
+          "t": "Book a place to stay",
+          "done": false
+        },
+        {
+          "t": "Go",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "kit",
+      "title": "Build a home emergency kit",
+      "area": "Life",
+      "weeks": 1,
+      "xp": 100,
+      "status": "queue",
+      "order": 9,
+      "source": "you",
+      "why": "An example goal.",
+      "steps": [
+        {
+          "t": "Make a checklist",
+          "done": false
+        },
+        {
+          "t": "Buy what is missing",
+          "done": false
+        },
+        {
+          "t": "Store it where everyone can find it",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "budget",
+      "title": "Set up a monthly budget",
+      "area": "Money",
+      "weeks": 2,
+      "xp": 150,
+      "status": "queue",
+      "order": 10,
+      "source": "you",
+      "why": "An example goal.",
+      "steps": [
+        {
+          "t": "List fixed costs",
+          "done": false
+        },
+        {
+          "t": "Track spending for a month",
+          "done": false
+        },
+        {
+          "t": "Set limits per category",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "idea-pottery",
+      "title": "Try a pottery class",
+      "area": "Learn",
+      "weeks": 1,
+      "xp": 100,
+      "status": "idea",
+      "order": 1,
+      "source": "you",
+      "why": "An example idea.",
+      "steps": [
+        {
+          "t": "Pick a date",
+          "done": false
+        },
+        {
+          "t": "Do it",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "idea-museum",
+      "title": "Visit a museum you have never been to",
+      "area": "Life",
+      "weeks": 1,
+      "xp": 100,
+      "status": "idea",
+      "order": 2,
+      "source": "you",
+      "why": "An example idea.",
+      "steps": [
+        {
+          "t": "Pick a date",
+          "done": false
+        },
+        {
+          "t": "Do it",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "idea-cuisine",
+      "title": "Cook a dish from a new cuisine",
+      "area": "Home",
+      "weeks": 1,
+      "xp": 100,
+      "status": "idea",
+      "order": 3,
+      "source": "you",
+      "why": "An example idea.",
+      "steps": [
+        {
+          "t": "Pick a date",
+          "done": false
+        },
+        {
+          "t": "Do it",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "idea-volunteer",
+      "title": "Volunteer for a day",
+      "area": "Social",
+      "weeks": 1,
+      "xp": 100,
+      "status": "idea",
+      "order": 4,
+      "source": "you",
+      "why": "An example idea.",
+      "steps": [
+        {
+          "t": "Pick a date",
+          "done": false
+        },
+        {
+          "t": "Do it",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "idea-games",
+      "title": "Host a board game night",
+      "area": "Social",
+      "weeks": 1,
+      "xp": 100,
+      "status": "idea",
+      "order": 5,
+      "source": "you",
+      "why": "An example idea.",
+      "steps": [
+        {
+          "t": "Pick a date",
+          "done": false
+        },
+        {
+          "t": "Do it",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "habits": [
+    {
+      "id": "water",
+      "title": "Water",
+      "kind": "amount",
+      "status": "active",
+      "order": 1,
+      "target": 1000,
+      "goal": 2000,
+      "step": 250,
+      "targetSince": "",
+      "keepHits": 21
+    },
+    {
+      "id": "skincare",
+      "title": "Skincare",
+      "kind": "tick",
+      "parts": [
+        "Morning",
+        "Night"
+      ],
+      "status": "active",
+      "order": 2,
+      "keepHits": 21
+    },
+    {
+      "id": "gym",
+      "title": "Gym session",
+      "kind": "tick",
+      "status": "waiting",
+      "order": 3,
+      "keepHits": 12,
+      "note": "Three sessions a week."
+    }
+  ],
+  "days": {}
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add water popup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+</style>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 24px 16px 16px; display: flex; flex-direction: column; gap: 12px; background: #111815; color: #e7eee9; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.3">
+<section aria-label="Day, time and weather" style="flex: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 4px 4px 6px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 700; color: #f0b84a">Sunday</span>
+<span style="font-size: 15px; color: #96a59d">15 November</span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 92px; font-weight: 700; line-height: 0.95; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">13:12</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-bottom: 8px">
+<svg role="img" aria-label="Partly cloudy" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#f0b84a" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"></circle><path d="M8 2v1.500M2 8h1.500M3.800 3.800l1 1M12.200 3.800l-1 1"></path><path stroke="#e7eee9" d="M9 20h8.500a3.500 3.500 0 0 0 .400-6.980A5 5 0 0 0 8.300 14.300 3 3 0 0 0 9 20z"></path></svg>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 48px; font-weight: 700; line-height: 1">24°</span>
+<span style="font-size: 14px">Partly cloudy</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #96a59d">18° to 27°, Porto Alegre</span>
+</div>
+</section>
+<section aria-label="Daily log" style="flex: none; display: grid; grid-template-columns: 1.150fr 1fr 1.150fr; gap: 8px; height: 76px">
+<button aria-label="Water, 750 of 1000 ml. Add water" style="display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: left; padding: 9px 10px; border-radius: 14px; border: 1px solid #2c3933; background: #19221e">
+<span style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #96a59d">Water<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5cc3cf" stroke-width="2.500" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span>
+<span style="font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 700; line-height: 1">750<span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; font-weight: 400; color: #96a59d"> / 1000 ml</span></span>
+<span aria-hidden="true" style="display: block; height: 5px; border-radius: 99px; background: #2c3933; overflow: hidden"><span style="display: block; width: 75%; height: 100%; border-radius: 99px; background: #5cc3cf"></span></span>
+</button>
+<button aria-pressed="true" style="display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; padding: 9px 10px; border-radius: 14px; border: 1.5px solid #6cc48d; background: #1b3326">
+<span style="font-size: 12px; color: #e7eee9">Sunscreen</span>
+<span style="display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #6cc48d"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6cc48d" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"></path></svg>08:10</span>
+</button>
+<div style="display: flex; flex-direction: column; border-radius: 14px; border: 1px solid #2c3933; background: #19221e; overflow: hidden">
+<span style="font-size: 12px; color: #96a59d; padding: 7px 10px 5px">Skin cream</span>
+<div style="display: flex; gap: 4px; flex: 1; padding: 0 4px 4px">
+<button aria-pressed="true" aria-label="Skin cream, morning, done" style="flex: 1; min-height: 44px; border-radius: 10px; border: 1.5px solid #6cc48d; background: #1b3326; color: #6cc48d; font-weight: 600; font-size: 13px; padding: 0">AM</button>
+<button aria-pressed="false" aria-label="Skin cream, night, not done" style="flex: 1; min-height: 44px; border-radius: 10px; border: 1.5px solid #96a59d; background: transparent; color: #e7eee9; font-weight: 500; font-size: 13px; padding: 0">PM</button>
+</div>
+</div>
+</section>
+<section aria-label="Agenda" style="flex: none; display: flex; flex-direction: column; gap: 6px; background: #19221e; border: 1px solid #2c3933; border-radius: 16px; padding: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 500; color: #96a59d">Now and next 2 hours</h2>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #96a59d">13:12 to 15:12</span>
+</div>
+<div style="display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: #3a2f17; border: 1.5px solid #f0b84a">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: #f0b84a; width: 44px">NOW</span>
+<span style="flex: 1; font-weight: 600; font-size: 15px">Lunch</span>
+<span style="font-size: 12px">until 14:00, 48 min left</span>
+</div>
+<div style="display: flex; gap: 10px; align-items: center; padding: 5px 10px;">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; width: 44px">14:30</span>
+<span style="flex: 1; font-weight: 500; font-size: 14px">Walk the dog</span>
+<span style="font-size: 12px; color: #96a59d">in 1 h 18 min</span>
+</div>
+<div style="display: flex; gap: 10px; align-items: center; padding: 5px 10px; border-top: 1px solid #2c3933;">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; width: 44px">15:00</span>
+<span style="flex: 1; font-weight: 500; font-size: 14px">Weekly review</span>
+<span style="font-size: 12px; color: #96a59d">in 1 h 48 min</span>
+</div>
+</section>
+<section aria-label="Apps" style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+<div aria-label="Apps by letter" style="display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: none">
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">A</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">B</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">C</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">D</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">E</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">F</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">G</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">H</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">I</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">J</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">K</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">L</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">M</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">N</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">O</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">P</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">Q</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">R</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">S</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">T</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">U</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">V</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">W</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">X</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">Y</button>
+<button aria-pressed="false" style="flex: none; width: 34px; height: 44px; border-radius: 11px; border: 1px solid #2c3933; background: #19221e; color: #e7eee9; font-family: 'IBM Plex Mono', monospace; font-size: 15px; padding: 0">Z</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: 1; align-content: space-between">
+<button aria-label="Folder Work, 4 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #f0b84a"></span><span style="border-radius: 5px; background: #96a59d"></span><span style="border-radius: 5px; background: #5d6b64"></span><span style="border-radius: 5px; background: #e7eee9"></span></span>
+<span style="font-size: 12px">Work</span>
+</button>
+<button aria-label="Folder Talk, 4 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #96a59d"></span><span style="border-radius: 5px; background: #5d6b64"></span><span style="border-radius: 5px; background: #e7eee9"></span><span style="border-radius: 5px; background: #6cc48d"></span></span>
+<span style="font-size: 12px">Talk</span>
+</button>
+<button aria-label="Folder Money, 3 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #5d6b64"></span><span style="border-radius: 5px; background: #e7eee9"></span><span style="border-radius: 5px; background: #6cc48d"></span><span></span></span>
+<span style="font-size: 12px">Money</span>
+</button>
+<button aria-label="Folder Media, 4 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #e7eee9"></span><span style="border-radius: 5px; background: #6cc48d"></span><span style="border-radius: 5px; background: #5cc3cf"></span><span style="border-radius: 5px; background: #f0b84a"></span></span>
+<span style="font-size: 12px">Media</span>
+</button>
+<button aria-label="Folder Go, 3 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #6cc48d"></span><span style="border-radius: 5px; background: #5cc3cf"></span><span style="border-radius: 5px; background: #f0b84a"></span><span></span></span>
+<span style="font-size: 12px">Go</span>
+</button>
+<button aria-label="Folder Photos, 2 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #5cc3cf"></span><span style="border-radius: 5px; background: #f0b84a"></span><span></span><span></span></span>
+<span style="font-size: 12px">Photos</span>
+</button>
+<button aria-label="Folder Tools, 4 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #f0b84a"></span><span style="border-radius: 5px; background: #96a59d"></span><span style="border-radius: 5px; background: #5d6b64"></span><span style="border-radius: 5px; background: #e7eee9"></span></span>
+<span style="font-size: 12px">Tools</span>
+</button>
+<button aria-label="Folder Health, 2 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #96a59d"></span><span style="border-radius: 5px; background: #5d6b64"></span><span></span><span></span></span>
+<span style="font-size: 12px">Health</span>
+</button>
+<button aria-label="Folder Shop, 3 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #5d6b64"></span><span style="border-radius: 5px; background: #e7eee9"></span><span style="border-radius: 5px; background: #6cc48d"></span><span></span></span>
+<span style="font-size: 12px">Shop</span>
+</button>
+<button aria-label="Folder Games, 2 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #e7eee9"></span><span style="border-radius: 5px; background: #6cc48d"></span><span></span><span></span></span>
+<span style="font-size: 12px">Games</span>
+</button>
+<button aria-label="Folder Home, 3 apps" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; width: 58px; height: 58px; box-sizing: border-box; padding: 8px; border-radius: 17px; background: #19221e; border: 1px solid #2c3933"><span style="border-radius: 5px; background: #6cc48d"></span><span style="border-radius: 5px; background: #5cc3cf"></span><span style="border-radius: 5px; background: #f0b84a"></span><span></span></span>
+<span style="font-size: 12px">Home</span>
+</button>
+<button aria-label="Side Quests, open the quest log" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: transparent">
+<span aria-hidden="true" style="display: grid; place-items: center; width: 58px; height: 58px; box-sizing: border-box; border-radius: 17px; background: #3a2f17; border: 1.5px solid #f0b84a"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f0b84a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"></path><path d="M12 6.500v4"></path><path d="M12 13.200v.100"></path></svg></span>
+<span style="font-size: 12px; color: #f0b84a">Quests</span>
+</button>
+</div>
+</section>
+<div style="position: absolute; inset: 0; background: rgba(8, 12, 10, 0.72); display: flex; flex-direction: column; justify-content: flex-end">
+<div role="dialog" aria-label="Add water" style="background: #19221e; border-top: 1px solid #2c3933; border-radius: 24px 24px 0 0; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 700">Add water</h2>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #96a59d">750 of 1000 ml today</span>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<button style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; min-height: 92px; border-radius: 16px; border: 1px solid #2c3933; background: #111815; color: #e7eee9; text-align: left">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5cc3cf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.500 18h-9L6 3z"></path><path d="M6.700 10h10.600"></path></svg>
+<span style="font-weight: 600; font-size: 16px">Glass</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #96a59d">250 ml</span>
+</button>
+<button style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; min-height: 92px; border-radius: 16px; border: 1px solid #2c3933; background: #111815; color: #e7eee9; text-align: left">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5cc3cf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="17" rx="2"></rect><path d="M9 4l1-2h4l1 2"></path></svg>
+<span style="font-weight: 600; font-size: 16px">Can</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #96a59d">350 ml</span>
+</button>
+<button style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; min-height: 92px; border-radius: 16px; border: 1px solid #2c3933; background: #111815; color: #e7eee9; text-align: left">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5cc3cf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4v4l2 3v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-3V2z"></path><path d="M8 13h8"></path></svg>
+<span style="font-weight: 600; font-size: 16px">Bottle</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #96a59d">500 ml</span>
+</button>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px; min-height: 92px; box-sizing: border-box; border-radius: 16px; border: 1px solid #2c3933; background: #111815">
+<label for="custom-ml" style="font-weight: 600; font-size: 16px">Custom</label>
+<div style="display: flex; gap: 8px; align-items: center">
+<input id="custom-ml" type="number" inputmode="numeric" placeholder="ml" style="width: 100%; min-width: 0; height: 44px; box-sizing: border-box; border-radius: 10px; border: 1px solid #96a59d; background: #19221e; color: #e7eee9; font: inherit; padding: 0 10px">
+<button style="flex: none; height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #5cc3cf; background: #17343a; color: #5cc3cf; font-weight: 600">Add</button>
+</div>
+</div>
+</div>
+<button style="height: 48px; border-radius: 14px; border: 1px solid #96a59d; background: transparent; color: #e7eee9; font-weight: 500; font-size: 15px">Cancel</button>
+</div>
+</div>
+</div>
+</body>
+</html>

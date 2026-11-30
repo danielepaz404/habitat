@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Web client of the phone-home-quests Firebase project, for Google sign-in. Not a secret. -->
+    <string name="web_client_id" translatable="false">229757126038-fcsp04a7e6ti0fhr2k70dpb2imbqp622.apps.googleusercontent.com</string>
+</resources>

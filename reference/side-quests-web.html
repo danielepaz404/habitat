@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side Quests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one column quest journal. Today's habits on top, the single main quest as the only
+   loud card, then the queue as a dated rail so the waiting order reads like a route on a map. */
+:root{
+  --bg:#eef1ec; --panel:#fbfcfa; --ink:#18241f; --muted:#5d6b64; --line:#d5dcd4;
+  --quest:#a8690a; --quest-soft:#f6e7c8; --water:#1f7a86; --water-soft:#d6ecee;
+  --good:#2f7d4f; --late:#b3472f;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111815; --panel:#19221e; --ink:#e7eee9; --muted:#96a59d; --line:#2c3933;
+    --quest:#f0b84a; --quest-soft:#3a2f17; --water:#5cc3cf; --water-soft:#17343a;
+    --good:#6cc48d; --late:#f08a6f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111815; --panel:#19221e; --ink:#e7eee9; --muted:#96a59d; --line:#2c3933;
+  --quest:#f0b84a; --quest-soft:#3a2f17; --water:#5cc3cf; --water-soft:#17343a;
+  --good:#6cc48d; --late:#f08a6f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:2rem;font-weight:700}
+h2{font-size:1.15rem;font-weight:700}
+h3{font-size:1.5rem;font-weight:700}
+p{margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.82rem}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;min-height:36px}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--quest);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button.quiet{border-color:transparent;background:transparent;color:var(--muted);padding:6px 8px}
+button.quiet:hover{color:var(--ink);border-color:var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--muted);white-space:nowrap}
+.chip.gold{border-color:var(--quest);color:var(--quest)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--quest);border-radius:99px;transition:width .3s}
+.bar.water>i{background:var(--water)}
+@media (prefers-reduced-motion: reduce){.bar>i{transition:none}}
+
+header.top{display:flex;flex-direction:column;gap:12px}
+.level{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.lvl{font-family:var(--display);font-weight:700;font-size:1rem;background:var(--quest-soft);color:var(--quest);border-radius:8px;padding:4px 10px;white-space:nowrap}
+.rules{font-size:.88rem;color:var(--muted);max-width:65ch}
+.notice{background:var(--quest-soft);border-radius:8px;padding:8px 12px;font-size:.88rem}
+
+section{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.habit{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.habit:first-child{border-top:0;padding-top:0}
+.habit:last-child{padding-bottom:0}
+.big{font-family:var(--display);font-weight:700;font-size:1.6rem;line-height:1}
+.dots{display:flex;gap:4px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted)}
+.dot.half{background:linear-gradient(90deg,var(--muted) 50%,transparent 50%)}
+.dot.hit{background:var(--good);border-color:var(--good)}
+.dot.today{outline:2px solid var(--line);outline-offset:2px}
+button.tick[aria-pressed="true"]{background:var(--good);border-color:var(--good);color:var(--panel);font-weight:600}
+button.waterbtn{border-color:var(--water);color:var(--water);font-weight:600}
+
+.main{border:2px solid var(--quest);box-shadow:0 6px 0 -2px var(--quest-soft)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.steps label{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;border-radius:6px;cursor:pointer}
+.steps label:hover{background:var(--bg)}
+.steps input{width:18px;height:18px;margin-top:3px;accent-color:var(--good);flex:none}
+.steps .done{color:var(--muted);text-decoration:line-through}
+.late{color:var(--late);font-weight:600}
+
+.rail{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rail>li{display:grid;grid-template-columns:20px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.rail>li::before{content:"";position:absolute;left:9px;top:18px;bottom:0;width:2px;background:var(--line)}
+.rail>li:last-child::before{display:none}
+.pin{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);background:var(--bg);margin-top:2px;font-family:var(--mono);font-size:.62rem;display:grid;place-items:center;color:var(--muted)}
+.rail>li.next .pin{border-color:var(--quest);color:var(--quest);background:var(--quest-soft)}
+.q{display:flex;flex-direction:column;gap:6px;min-width:0}
+.q h4{font-family:var(--display);font-size:1.05rem;margin:0;font-weight:700}
+details summary{cursor:pointer;color:var(--muted);font-size:.88rem;width:fit-content}
+details ul{margin:6px 0 0;padding-left:20px;font-size:.92rem}
+.idea,.donerow{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.idea:first-child,.donerow:first-child{border-top:0;padding-top:0}
+
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:20px;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(10,16,13,.55)}
+form{display:flex;flex-direction:column;gap:12px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--muted);flex:1;min-width:120px}
+input[type=text],input[type=number],input[type=date],textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+textarea{min-height:130px;resize:vertical}
+#flash{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:.9rem;max-width:calc(100vw - 32px);display:none}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<dialog id="dlg">
+  <form id="qform">
+    <h2 id="dlg-title">Quest</h2>
+    <label class="f">Name<input type="text" id="f-title" required maxlength="120"></label>
+    <label class="f">Why it matters<input type="text" id="f-why" maxlength="240"></label>
+    <div class="row">
+      <label class="f">Area<select id="f-area"><option>Body</option><option>Home</option><option>Style</option><option>Tech</option><option>Wheels</option><option>Life</option></select></label>
+      <label class="f">Weeks to finish<input type="number" id="f-weeks" min="1" max="52" value="2" required></label>
+      <label class="f">XP<input type="number" id="f-xp" min="10" max="1000" step="10" value="100" required></label>
+    </div>
+    <input type="hidden" id="f-nb">
+    <label class="f">Steps, one per line<textarea id="f-steps"></textarea></label>
+    <label class="row small"><input type="checkbox" id="f-idea"> Keep as an idea for now, outside the queue</label>
+    <div class="spread">
+      <button type="button" class="quiet" id="f-del">Delete quest</button>
+      <div class="row"><button type="button" id="f-cancel">Cancel</button><button type="submit" class="primary">Save</button></div>
+    </div>
+  </form>
+</dialog>
+<div id="flash" role="status"></div>
+
+<script>
+"use strict";
+var S={quests:[],habits:[],days:{},cfg:{restDays:7,habitSlots:2},db:null,loaded:{q:false,h:false,d:false},note:"",open:{},showDone:false,editId:null};
+var XP_STEP=10,XP_HABIT=5,XP_LEVEL=250;
+
+/* ---------- dates ---------- */
+function pad(n){return n<10?"0"+n:""+n}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2],12)}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
+function diff(a,b){return Math.round((parse(a)-parse(b))/864e5)}
+function today(){return ymd(new Date())}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmt(s){if(!s)return"";var d=parse(s);var y=d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"";return d.getDate()+" "+MON[d.getMonth()]+y}
+function later(a,b){return a>b?a:b}
+
+/* ---------- pure logic ---------- */
+function hit(h,day){
+  if(!day||!day.vals)return false;var v=day.vals[h.id];
+  if(h.kind==="amount"){var t=(day.targets&&day.targets[h.id])||h.target;return (v||0)>=t}
+  if(h.parts&&h.parts.length){if(!v)return false;return h.parts.every(function(p){return v[p]})}
+  return v===true;
+}
+function partial(h,day){
+  if(!day||!day.vals)return false;var v=day.vals[h.id];
+  if(h.kind==="amount")return (v||0)>0;
+  if(h.parts&&v)return h.parts.some(function(p){return v[p]});
+  return false;
+}
+function hitsIn(h,days,n,after){
+  var c=0,t=today();
+  for(var i=0;i<n;i++){var d=addDays(t,-i);if(after&&d<=after)continue;if(hit(h,days[d]))c++}
+  return c;
+}
+function canRaise(h,days){return h.kind==="amount"&&h.target<h.goal&&hitsIn(h,days,7,h.targetSince||"")>=5}
+function canKeep(h,days){return h.status==="active"&&(h.kind!=="amount"||h.target>=h.goal)&&hitsIn(h,days,28,"")>=(h.keepHits||21)}
+function totalXp(quests,habits,days){
+  var xp=0;
+  quests.forEach(function(q){(q.steps||[]).forEach(function(s){if(s.done)xp+=XP_STEP});if(q.status==="done")xp+=q.earnedXp||0});
+  Object.keys(days).forEach(function(d){habits.forEach(function(h){if(hit(h,days[d]))xp+=XP_HABIT})});
+  return xp;
+}
+function plan(quests,rest,t){
+  var active=quests.filter(function(q){return q.status==="active"})[0];
+  var queue=quests.filter(function(q){return q.status==="queue"}).sort(function(a,b){return (a.order||0)-(b.order||0)});
+  var cursor=t,restUntil="";
+  if(active){cursor=addDays(later(active.deadline||t,t),rest+1)}
+  else{
+    var last="";quests.forEach(function(q){if(q.status==="done"&&q.doneAt&&q.doneAt>last)last=q.doneAt});
+    if(last){restUntil=addDays(last,rest);cursor=later(t,restUntil)}
+  }
+  var out=queue.map(function(q){
+    var start=later(cursor,q.notBefore||"");var end=addDays(start,(q.weeks||1)*7-1);
+    cursor=addDays(end,rest+1);return {q:q,start:start,end:end};
+  });
+  return {active:active,queue:out,restUntil:restUntil};
+}
+
+/* ---------- saving ---------- */
+var chains={};
+function flash(msg){var f=document.getElementById("flash");f.textContent=msg;f.style.display="block";clearTimeout(flash.t);flash.t=setTimeout(function(){f.style.display="none"},4000)}
+function write(path,fn){
+  if(!S.db){flash("This view cannot save. Changes last until you close the page.");return}
+  chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(function(e){
+    flash(e&&e.code==="quota_exceeded"?"Storage is full. Delete old quests to save again.":"Could not save that change. Check the connection and try again.");
+  });
+}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function quest(id){return S.quests.filter(function(q){return q.id===id})[0]}
+function habit(id){return S.habits.filter(function(h){return h.id===id})[0]}
+function patchQuest(id,patch){
+  var q=quest(id);if(!q)return;Object.keys(patch).forEach(function(k){q[k]=patch[k]});render();
+  write("quests/"+id,function(){return S.db.doc("quests/"+id).update(patch)});
+}
+function patchHabit(id,patch){
+  var h=habit(id);if(!h)return;Object.keys(patch).forEach(function(k){h[k]=patch[k]});render();
+  write("habits/"+id,function(){return S.db.doc("habits/"+id).update(patch)});
+}
+function setDay(mut){
+  var d=today();var cur=clone(S.days[d]||{});cur.vals=cur.vals||{};cur.targets=cur.targets||{};
+  mut(cur);S.days[d]=cur;render();
+  write("days/"+d,function(){return S.db.doc("days/"+d).set(clone(S.days[d]))});
+}
+
+/* ---------- render ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function litres(ml){return (ml/1000).toFixed(ml%1000===0?1:2).replace(/0$/,function(m,i,s){return /\.\d0$/.test(s)?"":m})+" L"}
+function dots(h){
+  var t=today(),o="";
+  for(var i=6;i>=0;i--){var d=addDays(t,-i),day=S.days[d];
+    o+='<span class="dot'+(hit(h,day)?" hit":partial(h,day)?" half":"")+(i===0?" today":"")+'" title="'+fmt(d)+'"></span>'}
+  return '<span class="dots" aria-label="Last 7 days">'+o+"</span>";
+}
+function habitHtml(h){
+  var day=S.days[today()]||{},v=(day.vals||{})[h.id],o='<div class="habit">';
+  var kept=h.status==="kept"?' <span class="chip">kept</span>':"";
+  if(h.kind==="amount"){
+    var t=(day.targets&&day.targets[h.id])||h.target,ml=v||0;
+    o+='<div class="spread"><div><strong>'+esc(h.title)+"</strong>"+kept+'</div>'+dots(h)+"</div>";
+    o+='<div class="spread"><span class="big">'+ml+' <span class="small muted">of '+t+" ml</span></span>";
+    o+='<span class="row"><button class="waterbtn" data-act="water" data-id="'+h.id+'" data-n="250">+250 ml</button><button class="waterbtn" data-act="water" data-id="'+h.id+'" data-n="500">+500 ml</button><button class="quiet" data-act="water" data-id="'+h.id+'" data-n="-250" aria-label="Remove 250 ml">Undo 250</button></span></div>';
+    o+='<div class="bar water"><i style="width:'+Math.min(100,Math.round(ml/t*100))+'%"></i></div>';
+    o+='<div class="spread small muted"><span>Daily target '+litres(h.target)+", goal "+litres(h.goal)+". Hit it 5 days in 7 to raise it by "+h.step+" ml.</span>";
+    o+='<span class="row"><button class="quiet" data-act="target" data-id="'+h.id+'" data-n="'+(-h.step)+'"'+(h.target<=h.step?" disabled":"")+'>Lower</button>';
+    if(canRaise(h,S.days))o+='<button class="primary" data-act="target" data-id="'+h.id+'" data-n="'+h.step+'">Raise to '+litres(Math.min(h.goal,h.target+h.step))+"</button>";
+    o+="</span></div>";
+  }else{
+    o+='<div class="spread"><div><strong>'+esc(h.title)+"</strong>"+kept+'</div>'+dots(h)+"</div><div class=\"row\">";
+    if(h.parts&&h.parts.length){h.parts.forEach(function(p){o+='<button class="tick" aria-pressed="'+(v&&v[p]?"true":"false")+'" data-act="part" data-id="'+h.id+'" data-p="'+esc(p)+'">'+esc(p)+"</button>"})}
+    else o+='<button class="tick" aria-pressed="'+(v===true?"true":"false")+'" data-act="tick" data-id="'+h.id+'">Done today</button>';
+    if(h.note)o+='<span class="small muted">'+esc(h.note)+"</span>";
+    o+="</div>";
+  }
+  if(canKeep(h,S.days))o+='<div class="row small"><span>Solid for four weeks.</span><button data-act="keep" data-id="'+h.id+'">Mark as kept and free a slot</button></div>';
+  return o+"</div>";
+}
+function stepsHtml(q,live){
+  return '<ul class="steps">'+(q.steps||[]).map(function(s,i){
+    return live?'<li><label><input type="checkbox" id="st-'+q.id+"-"+i+'" data-act="step" data-id="'+q.id+'" data-i="'+i+'"'+(s.done?" checked":"")+'><span class="'+(s.done?"done":"")+'">'+esc(s.t)+"</span></label></li>"
+      :"<li>"+esc(s.t)+"</li>";
+  }).join("")+"</ul>";
+}
+function render(){
+  var t=today(),P=plan(S.quests,S.cfg.restDays,t),o="";
+  var xp=totalXp(S.quests,S.habits,S.days),lvl=Math.floor(xp/XP_LEVEL)+1,into=xp%XP_LEVEL;
+  var done=S.quests.filter(function(q){return q.status==="done"}).sort(function(a,b){return a.doneAt<b.doneAt?1:-1});
+  var ideas=S.quests.filter(function(q){return q.status==="idea"}).sort(function(a,b){return (a.order||0)-(b.order||0)});
+  var loading=S.db&&!(S.loaded.q&&S.loaded.h&&S.loaded.d);
+
+  o+='<header class="top"><div class="spread"><h1>Side Quests</h1><span class="mono muted">'+fmt(t)+'</span></div>';
+  o+='<div class="level"><span class="lvl">Level '+lvl+'</span><div class="bar"><i style="width:'+Math.round(into/XP_LEVEL*100)+'%"></i></div><span class="mono">'+xp+" XP, "+(XP_LEVEL-into)+" to next</span></div>";
+  o+='<p class="rules">One main quest at a time. The rest wait in order and nothing starts until you start it. Steps give '+XP_STEP+" XP, a habit day "+XP_HABIT+" XP, and finishing on time adds a 25% bonus.</p>";
+  if(S.note)o+='<p class="notice">'+esc(S.note)+"</p>";
+  if(loading)o+='<p class="notice">Loading your quests.</p>';
+  o+="</header>";
+
+  /* habits */
+  var act=S.habits.filter(function(h){return h.status!=="waiting"}).sort(function(a,b){return (a.order||0)-(b.order||0)});
+  var wait=S.habits.filter(function(h){return h.status==="waiting"}).sort(function(a,b){return (a.order||0)-(b.order||0)});
+  var building=S.habits.filter(function(h){return h.status==="active"}).length,free=building<S.cfg.habitSlots;
+  o+='<section><div class="spread"><h2>Today</h2><span class="chip">'+building+" of "+S.cfg.habitSlots+" habit slots in use</span></div><div class=\"panel\">";
+  o+=act.length?act.map(habitHtml).join(""):'<p class="muted">No habits yet.</p>';
+  wait.forEach(function(h){
+    o+='<div class="habit"><div class="spread"><span class="muted"><strong>'+esc(h.title)+"</strong> is waiting. "+esc(h.note||"")+'</span><button data-act="starthabit" data-id="'+h.id+'"'+(free?"":" disabled")+">"+(free?"Start this habit":"Needs a free slot")+"</button></div></div>";
+  });
+  o+="</div></section>";
+
+  /* main quest */
+  o+="<section><h2>Main quest</h2>";
+  if(P.active){
+    var q=P.active,n=(q.steps||[]).length,d=(q.steps||[]).filter(function(s){return s.done}).length,left=diff(q.deadline,t);
+    o+='<div class="panel main"><div class="spread"><span class="chip gold">'+esc(q.area)+'</span><span class="mono">'+fmt(q.startedAt)+" to "+fmt(q.deadline)+"</span></div>";
+    o+="<h3>"+esc(q.title)+"</h3>";
+    if(q.why)o+='<p class="muted">'+esc(q.why)+"</p>";
+    o+='<div class="spread small"><span>'+d+" of "+n+" steps</span>"+(left>=0?"<span>"+(left===0?"Deadline is today":left+(left===1?" day left":" days left"))+"</span>":'<span class="late">'+(-left)+(left===-1?" day":" days")+" past the deadline. Finish or add a week.</span>")+"</div>";
+    o+='<div class="bar"><i style="width:'+(n?Math.round(d/n*100):0)+'%"></i></div>'+stepsHtml(q,true);
+    o+='<div class="spread"><span class="row"><button class="primary" data-act="complete" data-id="'+q.id+'"'+(n&&d<n?" disabled":"")+">Complete quest, +"+(q.xp+(left>=0?Math.round(q.xp*.25):0))+' XP</button><button data-act="extend" data-id="'+q.id+'">Add a week</button></span>';
+    o+='<span class="row"><button class="quiet" data-act="edit" data-id="'+q.id+'">Edit</button><button class="quiet" data-act="requeue" data-id="'+q.id+'">Back to queue</button></span></div></div>';
+  }else{
+    var nx=P.queue[0];
+    o+='<div class="panel"><p><strong>The slot is free.</strong> '+(nx?"Next in line is "+esc(nx.q.title)+".":"Add a quest to begin.")+"</p>";
+    o+="</div>";
+  }
+  o+="</section>";
+
+  /* queue */
+  o+='<section><div class="spread"><h2>Queue</h2><button data-act="new">New quest</button></div>';
+  if(P.queue.length){
+    o+='<ol class="rail">';
+    P.queue.forEach(function(r,i){
+      var q=r.q,blocked=q.notBefore&&q.notBefore>t,early=!P.active&&P.restUntil>t;
+      o+='<li class="'+(i===0?"next":"")+'"><span class="pin">'+(i+1)+'</span><div class="q">';
+      o+='<h4>'+esc(q.title)+"</h4>";
+      o+='<div class="row"><span class="chip">'+esc(q.area)+'</span><span class="chip">'+q.weeks+(q.weeks===1?" week":" weeks")+'</span><span class="chip">'+q.xp+" XP</span>"+(blocked?'<span class="chip gold">opens '+fmt(q.notBefore)+"</span>":"")+(q.source==="claude"?'<span class="chip">proposed</span>':"")+"</div>";
+      if(q.why)o+='<p class="small muted">'+esc(q.why)+"</p>";
+      o+='<details data-id="'+q.id+'"'+(S.open[q.id]?" open":"")+"><summary>"+(q.steps||[]).length+" steps</summary>"+stepsHtml(q,false)+"</details>";
+      o+='<div class="row">';
+      if(!P.active)o+='<button class="'+(i===0&&!blocked?"primary":"")+'" data-act="start" data-id="'+q.id+'"'+(blocked?" disabled":"")+">"+(blocked?"Opens "+fmt(q.notBefore):"Start quest")+"</button>";
+      o+='<button class="quiet" data-act="up" data-id="'+q.id+'"'+(i===0?" disabled":"")+' aria-label="Move up">Up</button><button class="quiet" data-act="down" data-id="'+q.id+'"'+(i===P.queue.length-1?" disabled":"")+' aria-label="Move down">Down</button><button class="quiet" data-act="edit" data-id="'+q.id+'">Edit</button></div>';
+      o+="</div></li>";
+    });
+    o+="</ol>";
+  }else o+='<p class="muted">'+(loading?"":"Nothing is waiting. Add a quest or promote an idea.")+"</p>";
+  o+="</section>";
+
+  /* ideas */
+  if(ideas.length){
+    o+='<section><h2>Ideas, not scheduled</h2><div class="panel">';
+    ideas.forEach(function(q){
+      o+='<div class="idea"><div class="spread"><strong>'+esc(q.title)+'</strong><span class="row"><span class="chip">'+esc(q.area)+'</span><span class="chip">'+q.weeks+(q.weeks===1?" week":" weeks")+"</span>"+(q.source==="claude"?'<span class="chip">proposed</span>':"")+"</span></div>";
+      if(q.why)o+='<p class="small muted">'+esc(q.why)+"</p>";
+      o+='<div class="row"><button data-act="promote" data-id="'+q.id+'">Add to queue</button><button class="quiet" data-act="edit" data-id="'+q.id+'">Edit</button><button class="quiet" data-act="dismiss" data-id="'+q.id+'">Dismiss</button></div></div>';
+    });
+    o+="</div></section>";
+  }
+
+  /* done */
+  if(done.length){
+    o+='<section><h2>Completed</h2><div class="panel">';
+    done.forEach(function(q){o+='<div class="donerow"><div class="spread"><strong>'+esc(q.title)+'</strong><span class="mono muted">'+fmt(q.doneAt)+", +"+(q.earnedXp||0)+" XP"+(q.doneAt<=q.deadline?", on time":"")+"</span></div></div>"});
+    o+="</div></section>";
+  }
+  document.getElementById("app").innerHTML=o;
+}
+
+/* ---------- actions ---------- */
+function maxOrder(st){var m=0;S.quests.forEach(function(q){if(q.status===st&&(q.order||0)>m)m=q.order});return m}
+function move(id,dir){
+  var list=S.quests.filter(function(q){return q.status==="queue"}).sort(function(a,b){return (a.order||0)-(b.order||0)});
+  var i=list.map(function(q){return q.id}).indexOf(id),j=i+dir;if(i<0||j<0||j>=list.length)return;
+  var a=list[i],b=list[j],ao=a.order||0,bo=b.order||0;if(ao===bo)bo=ao+dir;
+  patchQuest(a.id,{order:bo});patchQuest(b.id,{order:ao});
+}
+document.getElementById("app").addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b||b.tagName==="INPUT")return;
+  var id=b.getAttribute("data-id"),a=b.getAttribute("data-act"),n=+b.getAttribute("data-n"),t=today(),q,h;
+  if(a==="water"){h=habit(id);setDay(function(d){d.vals[id]=Math.max(0,(d.vals[id]||0)+n);if(!d.targets[id])d.targets[id]=h.target})}
+  else if(a==="target"){h=habit(id);var nt=Math.min(h.goal,Math.max(h.step,h.target+n));if(nt!==h.target)patchHabit(id,{target:nt,targetSince:t})}
+  else if(a==="part"){var p=b.getAttribute("data-p");setDay(function(d){var v=d.vals[id]&&typeof d.vals[id]==="object"?d.vals[id]:{};v[p]=!v[p];d.vals[id]=v})}
+  else if(a==="tick"){setDay(function(d){d.vals[id]=d.vals[id]===true?false:true})}
+  else if(a==="keep"){patchHabit(id,{status:"kept"})}
+  else if(a==="starthabit"){patchHabit(id,{status:"active"})}
+  else if(a==="start"){q=quest(id);if(S.quests.some(function(x){return x.status==="active"}))return;patchQuest(id,{status:"active",startedAt:t,deadline:addDays(t,(q.weeks||1)*7-1)})}
+  else if(a==="complete"){q=quest(id);patchQuest(id,{status:"done",doneAt:t,earnedXp:q.xp+(t<=q.deadline?Math.round(q.xp*.25):0)});flash("Quest complete.")}
+  else if(a==="extend"){q=quest(id);patchQuest(id,{deadline:addDays(later(q.deadline,t),7)})}
+  else if(a==="requeue"){patchQuest(id,{status:"queue",order:0})}
+  else if(a==="up"){move(id,-1)}else if(a==="down"){move(id,1)}
+  else if(a==="promote"){patchQuest(id,{status:"queue",order:maxOrder("queue")+1})}
+  else if(a==="dismiss"){S.quests=S.quests.filter(function(x){return x.id!==id});render();write("quests/"+id,function(){return S.db.doc("quests/"+id).delete()})}
+  else if(a==="edit"){openDialog(id)}else if(a==="new"){openDialog(null)}
+});
+document.getElementById("app").addEventListener("change",function(e){
+  var c=e.target;if(c.getAttribute("data-act")!=="step")return;
+  var q=quest(c.getAttribute("data-id")),i=+c.getAttribute("data-i");if(!q)return;
+  var steps=(q.steps||[]).map(function(s){return {t:s.t,done:!!s.done}});steps[i].done=c.checked;patchQuest(q.id,{steps:steps});
+});
+document.getElementById("app").addEventListener("toggle",function(e){var d=e.target;if(d.tagName==="DETAILS")S.open[d.getAttribute("data-id")]=d.open},true);
+
+/* ---------- dialog ---------- */
+var dlg=document.getElementById("dlg");
+function $(i){return document.getElementById(i)}
+function openDialog(id){
+  var q=id?quest(id):null;S.editId=id;
+  $("dlg-title").textContent=q?"Edit quest":"New quest";
+  $("f-title").value=q?q.title:"";$("f-why").value=q?q.why||"":"";$("f-area").value=q?q.area:"Life";
+  $("f-weeks").value=q?q.weeks:2;$("f-xp").value=q?q.xp:100;$("f-nb").value=q?q.notBefore||"":"";
+  $("f-steps").value=q?(q.steps||[]).map(function(s){return s.t}).join("\n"):"";
+  $("f-idea").checked=q?q.status==="idea":false;$("f-idea").disabled=!!q&&(q.status==="active"||q.status==="done");
+  $("f-del").style.display=q?"":"none";
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");
+}
+function closeDialog(){if(dlg.close)dlg.close();else dlg.removeAttribute("open")}
+$("f-cancel").addEventListener("click",closeDialog);
+$("f-del").addEventListener("click",function(){
+  var id=S.editId;if(!id)return;S.quests=S.quests.filter(function(x){return x.id!==id});render();
+  write("quests/"+id,function(){return S.db.doc("quests/"+id).delete()});closeDialog();
+});
+$("qform").addEventListener("submit",function(e){
+  e.preventDefault();
+  var q=S.editId?quest(S.editId):null,old={};
+  if(q)(q.steps||[]).forEach(function(s){old[s.t]=!!s.done});
+  var steps=$("f-steps").value.split("\n").map(function(s){return s.trim()}).filter(Boolean).map(function(s){return {t:s,done:!!old[s]}});
+  var data={title:$("f-title").value.trim(),why:$("f-why").value.trim(),area:$("f-area").value,weeks:Math.max(1,+$("f-weeks").value||1),xp:Math.max(10,+$("f-xp").value||100),notBefore:$("f-nb").value||"",steps:steps};
+  var wantIdea=$("f-idea").checked;
+  if(q){
+    if(q.status==="idea"&&!wantIdea){data.status="queue";data.order=maxOrder("queue")+1}
+    if(q.status==="queue"&&wantIdea){data.status="idea";data.order=maxOrder("idea")+1}
+    patchQuest(q.id,data);
+  }else{
+    data.status=wantIdea?"idea":"queue";data.order=maxOrder(data.status)+1;data.source="you";
+    if(S.db){write("quests/new",function(){return S.db.collection("quests").add(data)})}
+    else{data.id="local"+Date.now();S.quests.push(data);render();flash("This view cannot save. Changes last until you close the page.")}
+  }
+  closeDialog();
+});
+
+/* ---------- boot ---------- */
+render();
+(function(){
+  var use=window.claude&&window.claude.use;
+  if(!use){S.note="Preview only. Open the published page to save your progress.";render();return}
+  use("db").then(function(db){
+    if(!db){S.note="Saving is not available in this view. Sign in and open the page again.";render();return}
+    S.db=db;render();
+    var timer=setTimeout(function(){S.note="Your data cannot be reached yet. What you see may be out of date.";render()},10000);
+    function ok(k,snap){S.loaded[k]=true;if(!snap.metadata||!snap.metadata.fromCache){clearTimeout(timer);S.note=""}render()}
+    function bad(){clearTimeout(timer);S.loaded={q:true,h:true,d:true};S.note="Lost the connection to your data. Reload the page to try again.";render()}
+    db.collection("quests").onSnapshot(function(s){S.quests=s.docs.map(function(d){var o=clone(d.data());o.id=d.id;return o});ok("q",s)},bad);
+    db.collection("habits").onSnapshot(function(s){S.habits=s.docs.map(function(d){var o=clone(d.data());o.id=d.id;return o});ok("h",s)},bad);
+    db.collection("days").onSnapshot(function(s){var m={};s.docs.forEach(function(d){m[d.id]=clone(d.data())});S.days=m;ok("d",s)},bad);
+    db.doc("meta/config").onSnapshot(function(s){if(s.exists){var c=s.data();S.cfg={restDays:typeof c.restDays==="number"?c.restDays:7,habitSlots:typeof c.habitSlots==="number"?c.habitSlots:2};render()}},function(){});
+  });
+})();
+</script>
+</body>
+</html>

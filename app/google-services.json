@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "229757126038",
+    "project_id": "phone-home-quests",
+    "storage_bucket": "phone-home-quests.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:229757126038:android:8dde1b6f1f79ce2f2b49b7",
+        "android_client_info": {
+          "package_name": "app.phonehome"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyATbVj73DACafbD-lNawFJ2FtnLTZQCXlA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

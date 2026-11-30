@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side Quests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* The laptop side of phone_home (decided 19 Nov 2026). Same data as the launcher through
+   Firestore, same rules (ported from Game.kt), and the Hoefel look he uses on the phone:
+   ink ground, ice text, one azul accent, Montserrat, square cut. No logo. */
+:root{
+  --bg:#0B0F1A; --panel:#10151F; --ink:#DDE3F2; --muted:#8B96B4; --faint:#5E6884; --line:rgba(139,150,180,.20);
+  --azul:#394CF6; --azul-light:#8592FF; --behind:#F4D84A; --late:#FF5A5A;
+  --r:4px; --font:Montserrat,"Helvetica Neue",Arial,sans-serif; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;min-height:100vh;
+  background-image:radial-gradient(60vw 60vw at -10% 110%,rgba(57,76,246,.22),transparent 60%);background-attachment:fixed}
+main{max-width:780px;margin:0 auto;padding:32px 16px 80px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{margin:0;font-weight:500;line-height:1.15;text-wrap:balance}
+h1{font-size:1.9rem;letter-spacing:-.02em}
+h3{font-size:1.45rem;letter-spacing:-.02em}
+p{margin:0}
+.kicker{font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.24em;color:var(--muted)}
+.muted{color:var(--muted)} .faint{color:var(--faint)} .small{font-size:.86rem}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;font-size:.9rem;font-weight:500;color:var(--ink);cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:var(--r);padding:7px 14px;min-height:38px}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--azul-light);outline-offset:2px}
+button[disabled]{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--azul);border-color:var(--azul);color:#fff}
+button.quiet{border-color:transparent;color:var(--muted);padding:7px 8px}
+button.quiet:hover{color:var(--ink)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;gap:12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.chip{font-size:.68rem;font-weight:500;text-transform:uppercase;letter-spacing:.12em;border:1px solid var(--line);border-radius:var(--r);padding:2px 8px;color:var(--muted);white-space:nowrap}
+.chip.azul{border-color:var(--azul);color:var(--azul-light)}
+.bar{height:4px;background:var(--line);border-radius:var(--r);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--azul);transition:width .3s}
+@media (prefers-reduced-motion: reduce){.bar>i{transition:none}}
+section{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:14px}
+.points{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:end}
+.big{font-size:2.6rem;font-weight:300;line-height:1;letter-spacing:-.03em}
+.notice{border-left:3px solid var(--azul);background:rgba(57,76,246,.08);padding:10px 14px;font-size:.9rem}
+.notice.warn{border-left-color:var(--behind)}
+
+.habits{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.habit{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;position:relative}
+.habit.done{border-color:var(--azul);background:rgba(57,76,246,.10)}
+.habit.behind{border-color:var(--behind);box-shadow:0 0 18px -4px rgba(244,216,74,.45)}
+.habit.late{border-color:var(--late);box-shadow:0 0 18px -4px rgba(255,90,90,.5)}
+.habit .state{font-size:.78rem;font-weight:500}
+.habit.behind .state{color:var(--behind)} .habit.late .state{color:var(--late)} .habit.done .state{color:var(--azul-light)}
+.count{font-size:1.5rem;font-weight:400;line-height:1}
+
+.main{border-color:var(--azul)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.steps label{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;border-radius:var(--r);cursor:pointer}
+.steps label:hover{background:rgba(139,150,180,.08)}
+.steps input{width:18px;height:18px;margin-top:3px;accent-color:var(--azul);flex:none}
+.steps .done{color:var(--faint);text-decoration:line-through}
+.late-text{color:var(--late);font-weight:500}
+.goal,.idea,.donerow{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.goal:first-child,.idea:first-child,.donerow:first-child{border-top:0;padding-top:0}
+.goal h4{margin:0;font-weight:500;font-size:1.05rem}
+details summary{cursor:pointer;color:var(--muted);font-size:.86rem;width:fit-content}
+details ul{margin:6px 0 0;padding-left:20px;font-size:.92rem;color:var(--muted)}
+
+dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);padding:22px;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(5,8,14,.7)}
+form{display:flex;flex-direction:column;gap:12px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--muted);flex:1;min-width:120px}
+input[type=text],input[type=number],textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;width:100%}
+textarea{min-height:130px;resize:vertical}
+#flash{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:var(--r);font-size:.9rem;max-width:calc(100vw - 32px);display:none}
+.signin{min-height:70vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px;max-width:460px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<dialog id="dlg">
+  <form id="qform">
+    <h3 id="dlg-title">Goal</h3>
+    <label class="f">Name<input type="text" id="f-title" required maxlength="120"></label>
+    <label class="f">Why it matters<input type="text" id="f-why" maxlength="240"></label>
+    <div class="row">
+      <label class="f">Area<select id="f-area"><option>Life</option><option>Body</option><option>Mind</option><option>Home</option><option>Style</option><option>Tech</option><option>Wheels</option><option>Work</option><option>Money</option><option>Travel</option><option>Social</option><option>Learn</option></select></label>
+      <label class="f">Weeks to finish<input type="number" id="f-weeks" min="1" max="52" value="2" required></label>
+      <label class="f">Points when done<input type="number" id="f-xp" min="10" max="2000" step="10" value="100" required></label>
+    </div>
+    <label class="f" id="f-cost-wrap">Cost to unlock, in points (by the money and effort it needs)<input type="number" id="f-cost" min="0" max="100000" step="10" placeholder="Not set"></label>
+    <label class="f">Steps, one per line<textarea id="f-steps"></textarea></label>
+    <label class="row small"><input type="checkbox" id="f-idea"> Keep as an idea for now, outside the goals</label>
+    <div class="spread">
+      <button type="button" class="quiet" id="f-del">Delete</button>
+      <div class="row"><button type="button" id="f-cancel">Cancel</button><button type="submit" class="primary">Save</button></div>
+    </div>
+  </form>
+</dialog>
+<div id="flash" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* Public web config of the phone-home-quests project. Not a secret: access is decided by
+   the Firestore rules, which only admit his Google account. */
+firebase.initializeApp({
+  apiKey:"AIzaSyBK30iMM8PCadejxvaBQRz4TRRkQAbgSoo",
+  authDomain:"phone-home-quests.firebaseapp.com",
+  projectId:"phone-home-quests",
+  storageBucket:"phone-home-quests.firebasestorage.app",
+  messagingSenderId:"229757126038",
+  appId:"1:229757126038:web:fd2fd8bd12b5b9562b49b7"
+});
+var auth=firebase.auth(), fs=firebase.firestore();
+fs.enablePersistence({synchronizeTabs:true}).catch(function(){});
+
+var S={user:null,quests:[],habits:[],days:{},unlocks:[],cfg:{wake:"07:00",sleep:"23:00"},loaded:{},note:"",open:{},editId:null,authError:""};
+var XP_STEP=10,XP_HABIT=5,ON_TIME=0.25;
+function root(){return fs.collection("users").doc(S.user.uid)}
+
+/* ---------- dates ---------- */
+function pad(n){return n<10?"0"+n:""+n}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2],12)}
+function addDays(s,n){var d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
+function diff(a,b){return Math.round((parse(a)-parse(b))/864e5)}
+function today(){return ymd(new Date())}
+/* Habits turn over at the phone's "new day starts" time, not midnight (30 Nov 2026). */
+function habitDay(){return ymd(new Date(Date.now()-minutesOf(S.cfg.dayStart||"03:00")*60000))}
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmt(s){if(!s)return"";var d=parse(s);var y=d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"";return d.getDate()+" "+MON[d.getMonth()]+y}
+function later(a,b){return a>b?a:b}
+function isoDay(s){var g=parse(s).getDay();return g===0?7:g}
+
+/* ---------- the rules, ported from Game.kt ---------- */
+function amountOf(h,day){var v=day&&day.vals?day.vals[h.id]:null;return typeof v==="number"?v:0}
+function countOf(h,day){var v=day&&day.vals?day.vals[h.id]:null;return typeof v==="number"?v:(v===true?1:0)}
+function targetOn(h,day){var t=day&&day.targets?day.targets[h.id]:null;if(typeof t==="number")return t;return h.kind==="amount"?(h.target||0):(h.perDay||1)}
+function partDone(h,day,p){var v=day&&day.vals?day.vals[h.id]:null;return !!(v&&typeof v==="object"&&v[p]===true)}
+function hit(h,day){
+  if(!day||!day.vals||day.vals[h.id]==null)return false;
+  if(h.kind==="amount")return amountOf(h,day)>=targetOn(h,day);
+  if(h.parts&&h.parts.length)return h.parts.every(function(p){return partDone(h,day,p)});
+  return countOf(h,day)>=Math.max(1,targetOn(h,day));
+}
+function pointsOn(h,day){var p=day&&day.pts?day.pts[h.id]:null;if(typeof p==="number")return p;return day&&day.vals&&day.vals[h.id]!=null?XP_HABIT:(h.points||5)}
+function earnedXp(){
+  var xp=0;
+  S.quests.forEach(function(q){(q.steps||[]).forEach(function(s){if(s.done)xp+=XP_STEP});if(q.status==="done")xp+=q.earnedXp||0});
+  Object.keys(S.days).forEach(function(d){S.habits.forEach(function(h){if(hit(h,S.days[d]))xp+=pointsOn(h,S.days[d])})});
+  return xp;
+}
+function spent(){return S.unlocks.reduce(function(a,u){return a+(u.cost||0)},0)}
+function balance(){return earnedXp()-spent()}
+function isUnlocked(q){return q.status==="active"||q.status==="done"||S.unlocks.some(function(u){return u.questId===q.id})}
+function canUnlock(q){return q.status==="queue"&&typeof q.unlockCost==="number"&&!isUnlocked(q)&&balance()>=q.unlockCost}
+function active(){return S.quests.filter(function(q){return q.status==="active"})[0]}
+function byOrder(a,b){return (a.order||0)-(b.order||0)}
+function canStart(q){return q.status==="queue"&&!active()&&isUnlocked(q)}
+function completionXp(q,t){return q.xp+(q.deadline&&t<=q.deadline?Math.round(q.xp*ON_TIME):0)}
+function hitsIn(h,n,t){var c=0;for(var i=0;i<n;i++){if(hit(h,S.days[addDays(t,-i)]))c++}return c}
+function hitsThisWeek(h,t){return hitsIn(h,isoDay(t),t)}
+function scheduled(h){return (h.days&&h.days.length)||h.perWeek!=null}
+function isDue(h,t){
+  if(hit(h,S.days[t]))return false;
+  if(h.days&&h.days.length)return h.days.indexOf(isoDay(t))>=0;
+  if(h.perWeek!=null)return hitsThisWeek(h,t)<h.perWeek;
+  return false;
+}
+function minutesOf(hm){var p=String(hm||"0:0").split(":");return (+p[0])*60+(+p[1]||0)}
+function hhmm(m){m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)}
+function dueTimes(h,n){
+  var wake=minutesOf(S.cfg.wake),awake=minutesOf(S.cfg.sleep)-wake;if(awake<=0)awake+=1440;
+  var out=[];for(var k=0;k<n;k++){var t=(h.times||[])[k];out.push(t&&t.trim()?t:hhmm(wake+Math.floor(awake*(k+.5)/n)))}
+  return out.sort(function(a,b){return ((minutesOf(a)-wake+1440)%1440)-((minutesOf(b)-wake+1440)%1440)});
+}
+/* Yellow when behind an even pace over his waking hours, red when well behind or the day is nearly over. */
+function pace(h,day,nowMin){
+  if(scheduled(h)||(h.parts&&h.parts.length))return "ok";
+  if(hit(h,day))return "ok";
+  var target=targetOn(h,day);if(target<=0)return "ok";
+  var wake=minutesOf(S.cfg.wake),sleep=minutesOf(S.cfg.sleep),awake=sleep-wake;if(awake<=0)awake+=1440;
+  var elapsed=nowMin-wake;if(elapsed<0)elapsed+=1440;if(elapsed>=awake)elapsed=awake;
+  if(elapsed<=0||(nowMin<wake&&sleep>wake))return "ok";
+  var left=awake-elapsed,behind;
+  if(h.kind==="amount"){behind=Math.floor((target*elapsed/awake-amountOf(h,day))/target*awake)}
+  else{var dt=dueTimes(h,target)[countOf(h,day)];if(!dt)return "ok";var due=minutesOf(dt)-wake;if(due<0)due+=1440;behind=elapsed-due}
+  if(h.kind==="amount"){if(behind>=180)return "late";if(behind>=60)return left<=120?"late":"behind";return "ok"}
+  if(behind>=0)return (behind>=180||left<=120)?"late":"behind";
+  return "ok";
+}
+
+/* ---------- saving ---------- */
+var chains={};
+function flash(msg){var f=document.getElementById("flash");f.textContent=msg;f.style.display="block";clearTimeout(flash.t);flash.t=setTimeout(function(){f.style.display="none"},4000)}
+function write(path,fn){
+  chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(function(e){
+    flash(e&&e.code==="permission-denied"?"This Google account is not allowed to change the data.":"Could not save that change. It will retry when you are back online.");
+  });
+}
+function quest(id){return S.quests.filter(function(q){return q.id===id})[0]}
+function habit(id){return S.habits.filter(function(h){return h.id===id})[0]}
+function patchQuest(id,patch){
+  var q=quest(id);if(!q)return;Object.keys(patch).forEach(function(k){q[k]=patch[k]});render();
+  write("quests/"+id,function(){return root().collection("quests").doc(id).set(patch,{merge:true})});
+}
+/* One habit's value for today, merged into the day so the phone's entries for other habits stay. */
+function logToday(h,value){
+  var t=habitDay(),day=S.days[t]||(S.days[t]={vals:{},targets:{},pts:{}});
+  day.vals=day.vals||{};day.targets=day.targets||{};day.pts=day.pts||{};
+  var m={vals:{}};m.vals[h.id]=value;day.vals[h.id]=value;
+  if(typeof day.targets[h.id]!=="number"){var tg=h.kind==="amount"?(h.target||0):(h.perDay||1);day.targets[h.id]=tg;m.targets={};m.targets[h.id]=tg}
+  if(typeof day.pts[h.id]!=="number"){day.pts[h.id]=h.points||5;m.pts={};m.pts[h.id]=h.points||5}
+  render();
+  write("days/"+t,function(){return root().collection("days").doc(t).set(m,{merge:true})});
+}
+
+/* ---------- render ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function habitHtml(h,t,nowMin){
+  var day=S.days[t],done=hit(h,day),p=done?"ok":pace(h,day,nowMin),due=scheduled(h)&&isDue(h,t);
+  var cls="habit"+(done?" done":p==="behind"?" behind":p==="late"?" late":"");
+  var state=done?"Done today":p==="behind"?"Behind pace":p==="late"?"Late":due?"Due today":"";
+  var o='<div class="'+cls+'"><div class="spread"><strong>'+esc(h.title)+'</strong><span class="chip">'+(h.points||5)+' pts</span></div>';
+  if(h.kind==="amount"){
+    var have=amountOf(h,day),tg=targetOn(h,day);
+    o+='<div class="spread"><span class="count num">'+have+' <span class="small muted">of '+tg+' ml</span></span><span class="state">'+state+'</span></div>';
+    o+='<div class="bar"><i style="width:'+Math.min(100,Math.round(have/Math.max(1,tg)*100))+'%"></i></div>';
+    o+='<div class="row"><button class="primary" data-act="water" data-id="'+h.id+'" data-n="'+(h.quick||250)+'">+'+(h.quick||250)+' ml</button>';
+    if((h.quick||250)!==500)o+='<button data-act="water" data-id="'+h.id+'" data-n="500">+500</button>';
+    o+='<button class="quiet" data-act="water" data-id="'+h.id+'" data-n="'+(-(h.quick||250))+'"'+(have<=0?" disabled":"")+'>Undo</button></div>';
+  }else{
+    var n=countOf(h,day),tg2=targetOn(h,day),sub="";
+    if(scheduled(h)){sub=h.perWeek!=null?hitsThisWeek(h,t)+" of "+h.perWeek+" this week":"On "+h.days.map(function(d){return ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][d-1]}).join(" ")}
+    else{sub="Expected at "+dueTimes(h,h.perDay||1).join(", ")}
+    o+='<div class="spread"><span class="count num">'+n+' <span class="small muted">of '+tg2+'</span></span><span class="state">'+state+'</span></div>';
+    o+='<p class="small faint">'+esc(sub)+'</p>';
+    o+='<div class="row"><button class="'+(done?"":"primary")+'" data-act="count" data-id="'+h.id+'" data-n="1"'+(n>=20?" disabled":"")+'>'+(tg2>1?"One more":"Done")+'</button><button class="quiet" data-act="count" data-id="'+h.id+'" data-n="-1"'+(n<=0?" disabled":"")+'>Undo</button></div>';
+  }
+  return o+"</div>";
+}
+function stepsHtml(q,live){
+  return '<ul class="steps">'+(q.steps||[]).map(function(s,i){
+    return live?'<li><label><input type="checkbox" data-act="step" data-id="'+q.id+'" data-i="'+i+'"'+(s.done?" checked":"")+'><span class="'+(s.done?"done":"")+'">'+esc(s.t)+"</span></label></li>":"<li>"+esc(s.t)+"</li>";
+  }).join("")+"</ul>";
+}
+function render(){
+  var app=document.getElementById("app");
+  if(!S.user){
+    app.innerHTML='<div class="signin"><span class="kicker">Side Quests</span><h1>Your quests and habits, the same as on the phone.</h1>'+
+      '<p class="muted">Sign in with the Google account you use on the launcher.</p>'+
+      (S.authError?'<p class="notice warn">'+esc(S.authError)+'</p>':"")+
+      '<button class="primary" data-act="signin">Sign in with Google</button></div>';
+    return;
+  }
+  var t=today(),now=new Date(),nowMin=now.getHours()*60+now.getMinutes(),o="";
+  var earned=earnedXp(),bal=earned-spent(),act=active();
+  var queue=S.quests.filter(function(q){return q.status==="queue"}).sort(byOrder);
+  var ideas=S.quests.filter(function(q){return q.status==="idea"}).sort(byOrder);
+  var done=S.quests.filter(function(q){return q.status==="done"}).sort(function(a,b){return a.doneAt<b.doneAt?1:-1});
+  var loading=!(S.loaded.quests&&S.loaded.habits&&S.loaded.days);
+
+  o+='<header class="spread"><div><span class="kicker">'+esc(fmt(t))+'</span><h1>Side Quests</h1></div>'+
+     '<span class="row small muted">'+esc(S.user.email||"")+'<button class="quiet" data-act="signout">Sign out</button></span></header>';
+  if(S.note)o+='<p class="notice warn">'+esc(S.note)+"</p>";
+  if(loading)o+='<p class="notice">Loading your quests.</p>';
+
+  o+='<section class="panel"><div class="points"><div><span class="kicker">Points to spend</span><div class="big num">'+bal+' <span class="small muted">pts</span></div></div>'+
+     '<span class="small muted num">Earned '+earned+', spent '+spent()+'</span></div>'+
+     '<p class="small faint">Steps give '+XP_STEP+' points, each habit its own points for each day it is done, and finishing a goal on time adds 25%. Spend points to unlock a goal; one goal is active at a time and nothing starts until you start it.</p></section>';
+
+  var hs=S.habits.filter(function(h){return h.status==="active"}).sort(byOrder);
+  o+='<section><span class="kicker">Today</span><div class="habits">'+(hs.length?hs.map(function(h){return habitHtml(h,habitDay(),nowMin)}).join(""):'<p class="muted">No habits yet. Add them in the launcher Settings.</p>')+"</div></section>";
+
+  o+='<section><span class="kicker">Active goal</span>';
+  if(act){
+    var n=(act.steps||[]).length,d=(act.steps||[]).filter(function(s){return s.done}).length,left=act.deadline?diff(act.deadline,t):0;
+    o+='<div class="panel main"><div class="spread"><span class="chip azul">'+esc(act.area)+'</span><span class="small muted num">'+fmt(act.startedAt)+" to "+fmt(act.deadline)+"</span></div>";
+    o+="<h3>"+esc(act.title)+"</h3>"+(act.why?'<p class="muted">'+esc(act.why)+"</p>":"");
+    o+='<div class="spread small"><span>'+d+" of "+n+" steps</span>"+(left>=0?"<span>"+(left===0?"Deadline is today":left+(left===1?" day left":" days left"))+"</span>":'<span class="late-text">'+(-left)+(left===-1?" day":" days")+" past the deadline. Finish it or add a week.</span>")+"</div>";
+    o+='<div class="bar"><i style="width:'+(n?Math.round(d/n*100):0)+'%"></i></div>'+stepsHtml(act,true);
+    o+='<div class="spread"><span class="row"><button class="primary" data-act="complete" data-id="'+act.id+'"'+(n&&d<n?" disabled":"")+">Complete, +"+completionXp(act,t)+' pts</button><button data-act="extend" data-id="'+act.id+'">Add a week</button></span>';
+    o+='<button class="quiet" data-act="edit" data-id="'+act.id+'">Edit</button></div></div>';
+  }else{
+    o+='<div class="panel"><p class="muted">No goal is active. Unlock one below with your points, then start it when you choose.</p></div>';
+  }
+  o+="</section>";
+
+  o+='<section><div class="spread"><span class="kicker">Goals</span><button data-act="new">New goal</button></div><div class="panel">';
+  if(queue.length){
+    queue.forEach(function(q,i){
+      var unlocked=isUnlocked(q),cost=q.unlockCost;
+      o+='<div class="goal"><div class="spread"><h4>'+esc(q.title)+'</h4><span class="small num '+(unlocked?"":"muted")+'">'+
+        (unlocked?"Unlocked":typeof cost==="number"?(bal>=cost?cost+" pts, ready":cost+" pts, "+(cost-bal)+" to go"):"No cost yet")+'</span></div>';
+      o+='<div class="row"><span class="chip">'+esc(q.area)+'</span><span class="chip">'+q.weeks+(q.weeks===1?" week":" weeks")+'</span><span class="chip">'+q.xp+" pts when done</span></div>";
+      if(q.why)o+='<p class="small muted">'+esc(q.why)+"</p>";
+      o+='<details data-id="'+q.id+'"'+(S.open[q.id]?" open":"")+"><summary>"+(q.steps||[]).length+" steps</summary>"+stepsHtml(q,false)+"</details>";
+      o+='<div class="row">';
+      if(unlocked)o+='<button class="primary" data-act="start" data-id="'+q.id+'"'+(canStart(q)?"":" disabled title=\"Another goal is active\"")+">Start</button>";
+      else if(typeof cost==="number")o+='<button class="primary" data-act="unlock" data-id="'+q.id+'"'+(canUnlock(q)?"":" disabled")+">Unlock for "+cost+" pts</button>";
+      else o+='<button data-act="edit" data-id="'+q.id+'">Set cost</button>';
+      o+='<button class="quiet" data-act="up" data-id="'+q.id+'"'+(i===0?" disabled":"")+' aria-label="Move up">Up</button><button class="quiet" data-act="down" data-id="'+q.id+'"'+(i===queue.length-1?" disabled":"")+' aria-label="Move down">Down</button><button class="quiet" data-act="edit" data-id="'+q.id+'">Edit</button></div></div>';
+    });
+  }else o+='<p class="muted">'+(loading?"":"No goals waiting. Add one or promote an idea.")+"</p>";
+  o+="</div></section>";
+
+  if(ideas.length){
+    o+='<section><span class="kicker">Ideas, not in the goals</span><div class="panel">';
+    ideas.forEach(function(q){
+      o+='<div class="idea"><div class="spread"><strong>'+esc(q.title)+'</strong><span class="row"><span class="chip">'+esc(q.area)+"</span></span></div>"+(q.why?'<p class="small muted">'+esc(q.why)+"</p>":"");
+      o+='<div class="row"><button data-act="promote" data-id="'+q.id+'">Add to goals</button><button class="quiet" data-act="edit" data-id="'+q.id+'">Edit</button><button class="quiet" data-act="dismiss" data-id="'+q.id+'">Dismiss</button></div></div>';
+    });
+    o+="</div></section>";
+  }
+  if(done.length){
+    o+='<section><span class="kicker">Completed</span><div class="panel">';
+    done.forEach(function(q){o+='<div class="donerow"><div class="spread"><strong>'+esc(q.title)+'</strong><span class="small muted num">'+fmt(q.doneAt)+", +"+(q.earnedXp||0)+" pts"+(q.deadline&&q.doneAt<=q.deadline?", on time":"")+"</span></div></div>"});
+    o+="</div></section>";
+  }
+  app.innerHTML=o;
+}
+
+/* ---------- actions ---------- */
+function maxOrder(st){var m=0;S.quests.forEach(function(q){if(q.status===st&&(q.order||0)>m)m=q.order});return m}
+function move(id,dir){
+  var list=S.quests.filter(function(q){return q.status==="queue"}).sort(byOrder);
+  var i=list.map(function(q){return q.id}).indexOf(id),j=i+dir;if(i<0||j<0||j>=list.length)return;
+  var a=list[i],b=list[j],ao=a.order||0,bo=b.order||0;if(ao===bo)bo=ao+dir;
+  patchQuest(a.id,{order:bo});patchQuest(b.id,{order:ao});
+}
+document.getElementById("app").addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b||b.tagName==="INPUT")return;
+  var id=b.getAttribute("data-id"),a=b.getAttribute("data-act"),n=+b.getAttribute("data-n"),t=today(),q,h;
+  if(a==="signin"){S.authError="";auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(err){S.authError=err.message;render()})}
+  else if(a==="signout"){auth.signOut()}
+  else if(a==="water"){h=habit(id);logToday(h,Math.max(0,amountOf(h,S.days[habitDay()])+n))}
+  else if(a==="count"){h=habit(id);logToday(h,Math.max(0,Math.min(20,countOf(h,S.days[habitDay()])+n)))}
+  else if(a==="unlock"){q=quest(id);if(!canUnlock(q))return;var u={questId:q.id,cost:q.unlockCost,at:t};S.unlocks.push(u);render();
+    write("unlocks/"+q.id,function(){return root().collection("unlocks").doc(q.id).set({cost:u.cost,at:u.at})});flash("Unlocked. Start it when you are ready.")}
+  else if(a==="start"){q=quest(id);if(!canStart(q))return;patchQuest(id,{status:"active",startedAt:t,deadline:addDays(t,Math.max(1,q.weeks||1)*7-1)})}
+  else if(a==="complete"){q=quest(id);if((q.steps||[]).some(function(s){return !s.done}))return;patchQuest(id,{status:"done",doneAt:t,earnedXp:completionXp(q,t)});flash("Goal complete.")}
+  else if(a==="extend"){q=quest(id);patchQuest(id,{deadline:addDays(later(q.deadline||t,t),7)})}
+  else if(a==="up"){move(id,-1)}else if(a==="down"){move(id,1)}
+  else if(a==="promote"){patchQuest(id,{status:"queue",order:maxOrder("queue")+1})}
+  else if(a==="dismiss"){if(!confirm("Dismiss this idea? It is deleted on the phone too."))return;S.quests=S.quests.filter(function(x){return x.id!==id});render();write("quests/"+id,function(){return root().collection("quests").doc(id).delete()})}
+  else if(a==="edit"){openDialog(id)}else if(a==="new"){openDialog(null)}
+});
+document.getElementById("app").addEventListener("change",function(e){
+  var c=e.target;if(c.getAttribute("data-act")!=="step")return;
+  var q=quest(c.getAttribute("data-id")),i=+c.getAttribute("data-i");if(!q)return;
+  var steps=(q.steps||[]).map(function(s){return {t:s.t,done:!!s.done}});steps[i].done=c.checked;patchQuest(q.id,{steps:steps});
+});
+document.getElementById("app").addEventListener("toggle",function(e){var d=e.target;if(d.tagName==="DETAILS")S.open[d.getAttribute("data-id")]=d.open},true);
+
+/* ---------- dialog ---------- */
+var dlg=document.getElementById("dlg");
+function $(i){return document.getElementById(i)}
+function openDialog(id){
+  var q=id?quest(id):null;S.editId=id;
+  $("dlg-title").textContent=q?"Edit goal":"New goal";
+  $("f-title").value=q?q.title:"";$("f-why").value=q?q.why||"":"";$("f-area").value=q?q.area||"Life":"Life";
+  $("f-weeks").value=q?q.weeks||1:2;$("f-xp").value=q?q.xp||100:100;
+  var locked=!q||!isUnlocked(q);$("f-cost-wrap").style.display=locked?"":"none";
+  $("f-cost").value=q&&typeof q.unlockCost==="number"?q.unlockCost:"";
+  $("f-steps").value=q?(q.steps||[]).map(function(s){return s.t}).join("\n"):"";
+  $("f-idea").checked=q?q.status==="idea":false;$("f-idea").disabled=!!q&&(q.status==="active"||q.status==="done");
+  $("f-del").style.display=q?"":"none";
+  dlg.showModal();
+}
+$("f-cancel").addEventListener("click",function(){dlg.close()});
+$("f-del").addEventListener("click",function(){
+  var id=S.editId;if(!id||!confirm("Delete this goal on the phone and here?"))return;
+  S.quests=S.quests.filter(function(x){return x.id!==id});render();
+  write("quests/"+id,function(){return root().collection("quests").doc(id).delete()});dlg.close();
+});
+$("qform").addEventListener("submit",function(e){
+  e.preventDefault();
+  var q=S.editId?quest(S.editId):null,old={};
+  if(q)(q.steps||[]).forEach(function(s){old[s.t]=!!s.done});
+  var steps=$("f-steps").value.split("\n").map(function(s){return s.trim()}).filter(Boolean).map(function(s){return {t:s,done:!!old[s]}});
+  var data={title:$("f-title").value.trim(),why:$("f-why").value.trim(),area:$("f-area").value,weeks:Math.max(1,+$("f-weeks").value||1),xp:Math.max(10,+$("f-xp").value||100),steps:steps};
+  var cost=$("f-cost").value.trim();
+  if(!q||!isUnlocked(q)){if(cost!=="")data.unlockCost=Math.max(0,Math.round(+cost));else if(q&&typeof q.unlockCost==="number")data.unlockCost=firebase.firestore.FieldValue.delete()}
+  var wantIdea=$("f-idea").checked;
+  if(q){
+    if(q.status==="idea"&&!wantIdea){data.status="queue";data.order=maxOrder("queue")+1}
+    if(q.status==="queue"&&wantIdea){data.status="idea";data.order=maxOrder("idea")+1}
+    patchQuest(q.id,data);
+  }else{
+    data.status=wantIdea?"idea":"queue";data.order=maxOrder(data.status)+1;data.source="you";
+    var ref=root().collection("quests").doc();
+    write("quests/"+ref.id,function(){return ref.set(data)});
+  }
+  dlg.close();
+});
+
+/* ---------- live data ---------- */
+var subs=[];
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function listen(){
+  subs.forEach(function(u){u()});subs=[];S.loaded={};
+  function bad(err){S.note=err&&err.code==="permission-denied"?"This Google account is not allowed to see the data. Sign in with the one you use on the phone.":"Lost the connection to your data. It will catch up when you are back online.";render()}
+  function ok(k,snap){S.loaded[k]=true;if(!snap.metadata.fromCache)S.note="";render()}
+  var r=root();
+  subs.push(r.collection("quests").onSnapshot(function(s){S.quests=s.docs.map(function(d){var o=clone(d.data());o.id=d.id;return o});ok("quests",s)},bad));
+  subs.push(r.collection("habits").onSnapshot(function(s){S.habits=s.docs.map(function(d){var o=clone(d.data());o.id=d.id;return o});ok("habits",s)},bad));
+  subs.push(r.collection("days").onSnapshot(function(s){var m={};s.docs.forEach(function(d){m[d.id]=clone(d.data())});S.days=m;ok("days",s)},bad));
+  subs.push(r.collection("unlocks").onSnapshot(function(s){S.unlocks=s.docs.map(function(d){var o=clone(d.data());o.questId=d.id;return o});ok("unlocks",s)},bad));
+  subs.push(r.collection("meta").doc("config").onSnapshot(function(s){if(s.exists){var c=s.data();S.cfg={wake:c.wake||"07:00",sleep:c.sleep||"23:00",dayStart:c.dayStart||"03:00"};render()}},function(){}));
+}
+auth.onAuthStateChanged(function(u){
+  S.user=u;S.quests=[];S.habits=[];S.days={};S.unlocks=[];
+  if(u)listen();else{subs.forEach(function(x){x()});subs=[]}
+  render();
+});
+/* The pace glow follows the clock. */
+setInterval(function(){if(S.user)render()},60000);
+render();
+</script>
+</body>
+</html>
