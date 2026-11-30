@@ -45,7 +45,7 @@ so every time you unlock the phone you see how your day is going before you see 
 
 ## Install
 
-1. Download the APK from the owner (there is no Play Store listing) or build it yourself (below).
+1. Download `Habitat-0.1.apk` from the [latest release](https://github.com/hoefelsec/habitat/releases/latest) on your phone, or build it yourself (below).
 2. Open it on your phone and allow installing from that source when Android asks.
 3. Press the home button and choose **Habitat** as the home app, or open
    Settings (hold the clock) and use **Home app, Choose**.
