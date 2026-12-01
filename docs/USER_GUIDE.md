@@ -199,11 +199,17 @@ category they declare to Android.
 
 ### The letter row
 
-Instead of a search bar, a thin row of all 26 letters.
+A thin row with **#** and all 26 letters.
 
 - **Tap a letter** to list the apps starting with it. Tap it again to go back to the folders.
 - **Drag along the letters** to scrub. A balloon above your finger shows the current letter and
   the list follows. Apps starting with an accented letter (Época) are under the plain letter (E).
+- **#** lists the apps whose names start with a number or symbol.
+
+### Search
+
+The search bar at the bottom of the Apps tab finds apps by name as you type. Case and accents
+don't matter, so "epoca" finds Época. When only one app matches, it opens on its own.
 
 ## Settings
 

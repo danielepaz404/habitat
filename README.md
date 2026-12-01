@@ -38,7 +38,7 @@ so every time you unlock the phone you see how your day is going before you see 
 | **Habit day** | Habits turn over at the time you choose (03:00 by default), so a tick after midnight still counts for the day before. The next morning Habitat asks about anything you forgot to tick. |
 | **Agenda** | Today's events from every calendar on the phone (read only), plus your own one-time or recurring tasks. Swipe left to mark done, swipe right to move a task to tomorrow. |
 | **Quests** | Optional. Habits earn points; spend them to unlock goals you set for yourself (a new plant, a weekend trip). One goal active at a time, with steps and a gentle deadline. |
-| **Apps** | Icon-only folders, plus a strip of the 26 letters instead of a search bar. Drag along the letters to scrub, drag apps between folders, drop them on the trash to hide or uninstall. |
+| **Apps** | Icon-only folders, a strip of the letters (plus # for numbers and symbols) and a search bar that opens the app when only one matches. Drag along the letters to scrub, drag apps between folders, drop them on the trash to hide or uninstall. |
 | **26 themes** | 19 dark and 7 light, each with its own ground, accent and font. Every theme is tested for readable contrast. |
 | **Respects the phone** | 12 or 24 hour clock, °C or °F and city names follow your phone's settings. |
 | **Private by default** | Everything lives in one file on the phone. No account, no ads, no tracking. Weather comes from Open-Meteo without a key. |
