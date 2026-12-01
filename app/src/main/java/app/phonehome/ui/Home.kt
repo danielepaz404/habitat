@@ -503,7 +503,7 @@ private fun TabBar(model: HomeModel, quests: Boolean) {
                     .fillMaxHeight()
                     .clip(pill)
                     .then(if (selected) Modifier.background(theme.cardBrush()).background(theme.accent.copy(alpha = 0.10f)).border(1.dp, theme.accent.copy(alpha = 0.35f), pill) else Modifier)
-                    .clickable(role = Role.Tab) { model.tab = t; model.letter = null }
+                    .clickable(role = Role.Tab) { model.tab = t; model.letter = null; model.appQuery = "" }
                     .semantics { this.selected = selected; contentDescription = t.name + if (t == Tab.Quests && quests) ", a goal is ready" else "" },
                 contentAlignment = Alignment.Center,
             ) {

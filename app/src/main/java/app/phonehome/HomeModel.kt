@@ -50,6 +50,7 @@ class HomeModel(app: Application) : AndroidViewModel(app) {
     var folderIconFor by mutableStateOf<String?>(null)
     var openFolder by mutableStateOf<String?>(null)
     var letter by mutableStateOf<Char?>(null)
+    var appQuery by mutableStateOf("")
     /** The task sheet: "" for a new task, a task id to edit one, null when closed. */
     var taskSheet by mutableStateOf<String?>(null)
     var showAllTasks by mutableStateOf(false)

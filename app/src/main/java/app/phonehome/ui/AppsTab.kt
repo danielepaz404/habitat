@@ -74,7 +74,11 @@ import app.phonehome.HomeModel
 import app.phonehome.apps.AppEntry
 import app.phonehome.apps.Folders
 
-private val LETTERS = ('A'..'Z').toList()
+/** '#' first: apps whose name starts with a digit or symbol (see AppEntry.letter). */
+private val LETTERS = listOf('#') + ('A'..'Z')
+
+private fun fold(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+    .replace(Regex("\\p{Mn}+"), "").lowercase()
 
 /** Shared by the drag gesture and the tiles: where apps and drop targets are on screen. */
 class AppDrag {
@@ -206,13 +210,40 @@ fun AppsTab(model: HomeModel) {
                     Text(hint, style = txt(12.sp, 500, Muted), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             } else {
-                LetterStrip(model.letter, apps.map { it.letter }.toSet()) { c -> model.letter = c; if (c != null) model.openFolder = null }
+                LetterStrip(model.letter, apps.map { it.letter }.toSet()) { c ->
+                    model.letter = c
+                    if (c != null) { model.openFolder = null; model.appQuery = "" }
+                }
             }
             Spacer(Modifier.height(6.dp))
             val letter = model.letter
             val folder = model.openFolder
-            when {
+            val query = fold(model.appQuery.trim())
+            Column(Modifier.weight(1f).fillMaxWidth()) { when {
                 dragged != null -> FolderGrid(apps, model, drag, dropMode = true)
+                query.isNotEmpty() -> {
+                    val matches = apps.mapNotNull { a ->
+                        val name = fold(a.label)
+                        when {
+                            name.startsWith(query) -> 0 to a
+                            name.split(' ', '-', '.', '_').any { it.startsWith(query) } -> 1 to a
+                            query in name -> 2 to a
+                            else -> null
+                        }
+                    }.sortedBy { it.first }.map { it.second }
+                    if (matches.isEmpty()) Text("No apps match \"${model.appQuery.trim()}\".", style = txt(13.sp, 400, Muted), modifier = Modifier.padding(12.dp))
+                    AppGrid(matches, model, drag)
+                    // Cleared before launching, or returning home would launch it again.
+                    val only = matches.singleOrNull()
+                    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+                    androidx.compose.runtime.LaunchedEffect(only?.key) {
+                        if (only == null) return@LaunchedEffect
+                        kotlinx.coroutines.delay(350)
+                        focus.clearFocus()
+                        model.appQuery = ""
+                        model.apps.launch(only)
+                    }
+                }
                 letter != null -> {
                     val matches = apps.filter { it.letter == letter }
                     if (matches.isEmpty()) Text("No apps start with $letter.", style = txt(13.sp, 400, Muted), modifier = Modifier.padding(12.dp))
@@ -220,6 +251,13 @@ fun AppsTab(model: HomeModel) {
                 }
                 folder != null -> FolderView(folder, apps.filter { model.folderOf(it) == folder }, model, drag)
                 else -> FolderGrid(apps, model, drag, dropMode = false)
+            } }
+            if (hint == null) {
+                Spacer(Modifier.height(8.dp))
+                SearchField(model.appQuery) { q ->
+                    model.appQuery = q
+                    if (q.isNotBlank()) { model.letter = null; model.openFolder = null }
+                }
             }
         }
         // The app follows the finger while it is dragged.
@@ -366,8 +404,51 @@ private fun Choice(title: String, sub: String, enabled: Boolean, onClick: () -> 
     }
 }
 
+@Composable
+private fun SearchField(value: String, onChange: (String) -> Unit) {
+    val theme = LocalLauncherTheme.current
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val shape = rounded(18.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(40.dp)
+            .clip(shape)
+            .background(Palette.Wash.copy(alpha = 0.05f))
+            .border(1.dp, Hairline, shape)
+            .padding(start = 12.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(LineIcons.Search, null, Modifier.size(18.dp), tint = Muted)
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            if (value.isEmpty()) Text("Search apps", style = txt(14.sp, 400, Muted))
+            androidx.compose.foundation.text.BasicTextField(
+                value = value,
+                onValueChange = { onChange(it.take(40)) },
+                singleLine = true,
+                textStyle = txt(14.sp, 500),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(theme.accent),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    imeAction = androidx.compose.ui.text.input.ImeAction.Search,
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { focus.clearFocus() }),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search apps by name" },
+            )
+        }
+        if (value.isNotEmpty()) {
+            Box(
+                Modifier.size(32.dp).clip(circle()).clickable(role = Role.Button, onClickLabel = "Clear search") {
+                    onChange(""); focus.clearFocus()
+                },
+                contentAlignment = Alignment.Center,
+            ) { Icon(LineIcons.Close, "Clear", Modifier.size(16.dp), tint = Muted) }
+        }
+    }
+}
+
 /**
- * All 26 letters on one thin row, no boxes. The whole strip is one touch area: touch and
+ * '#' and all 26 letters on one thin row, no boxes. The whole strip is one touch area: touch and
  * drag to scrub, with a balloon above the finger showing the letter, like the key preview
  * on a phone keyboard. The apps follow the letter under the finger. A plain tap on the
  * selected letter goes back to the folders.

@@ -48,6 +48,7 @@ object LineIcons {
     val Back = icon("back", "M15 5l-7 7 7 7", stroke = 2f)
     val Trash = icon("trash", "M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13h9l1-13M10 10.5v6M14 10.5v6")
     val Close = icon("close", "M6 6l12 12M18 6L6 18", stroke = 2f)
+    val Search = icon("search", "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z", "M15.5 15.5L20 20")
 
     private val PartCloud = icon("part-cloud", "M8 5.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6z", "M8 2v1.2M2 8.5h1.2M3.8 4.3l.9.9M12.2 4.3l-.9.9", "M9.5 20h8a3.5 3.5 0 0 0 .4-6.98A5 5 0 0 0 8.8 14.3 3 3 0 0 0 9.5 20z")
     val Moon = icon("moon", "M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z")
