@@ -53,7 +53,6 @@ class HomeModel(app: Application) : AndroidViewModel(app) {
     var appQuery by mutableStateOf("")
     /** The task sheet: "" for a new task, a task id to edit one, null when closed. */
     var taskSheet by mutableStateOf<String?>(null)
-    var showAllTasks by mutableStateOf(false)
     /** What the last swipe did, with how to take it back. Shown for a few seconds. */
     var undo by mutableStateOf<Pair<String, () -> Unit>?>(null)
     /** The goal whose cost sheet is open. */
@@ -210,7 +209,6 @@ class HomeModel(app: Application) : AndroidViewModel(app) {
         costFor = null
         questSheet = null
         taskSheet = null
-        showAllTasks = false
         undo = null
         asking.clear()
     }
@@ -219,7 +217,6 @@ class HomeModel(app: Application) : AndroidViewModel(app) {
     fun back(): Boolean = when {
         asking.isNotEmpty() -> { asking.clear(); true }
         taskSheet != null -> { taskSheet = null; true }
-        showAllTasks -> { showAllTasks = false; true }
         habitSheet != null -> { habitSheet = null; true }
         addingHabit -> { addingHabit = false; true }
         folderIconFor != null -> { folderIconFor = null; true }

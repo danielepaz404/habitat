@@ -10,6 +10,10 @@ data class AgendaEvent(val title: String, val start: LocalTime, val end: LocalTi
 
 interface AgendaSource {
     fun eventsOn(date: LocalDate): List<AgendaEvent>
+
+    /** The days from `from` to `to` (both included) with at least one event, for the day picker's dots. */
+    fun daysWithEvents(from: LocalDate, to: LocalDate): Set<LocalDate> =
+        generateSequence(from) { it.plusDays(1) }.takeWhile { !it.isAfter(to) }.filter { eventsOn(it).isNotEmpty() }.toSet()
 }
 
 /** SAMPLE events, the same ones as the approved mockup. Kept for previews and tests. */

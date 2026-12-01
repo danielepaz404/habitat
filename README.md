@@ -36,7 +36,7 @@ so every time you unlock the phone you see how your day is going before you see 
 |---|---|
 | **Habits card** | One round button per habit. Tap to log (a glass of water, meds taken), hold to open its window. Habits glow yellow, then red, when they fall behind the pace of your waking hours. |
 | **Habit day** | Habits turn over at the time you choose (03:00 by default), so a tick after midnight still counts for the day before. The next morning Habitat asks about anything you forgot to tick. |
-| **Agenda** | Today's events from every calendar on the phone (read only), plus your own one-time or recurring tasks. Swipe left to mark done, swipe right to move a task to tomorrow. |
+| **Agenda** | Today's events from every calendar on the phone (read only), plus your own one-time or recurring tasks. Swipe left to mark done, swipe right to move a task to tomorrow. Tap **Today** for a month calendar to look at any other day. |
 | **Quests** | Optional. Habits earn points; spend them to unlock goals you set for yourself (a new plant, a weekend trip). One goal active at a time, with steps and a gentle deadline. |
 | **Apps** | Icon-only folders, a strip of the letters (plus # for numbers and symbols) and a search bar that opens the app when only one matches. Drag along the letters to scrub, drag apps between folders, drop them on the trash to hide or uninstall. |
 | **26 themes** | 19 dark and 7 light, each with its own ground, accent and font. Every theme is tested for readable contrast. |
@@ -45,12 +45,12 @@ so every time you unlock the phone you see how your day is going before you see 
 
 ## Install
 
-1. Download `Habitat-0.1.apk` from the [latest release](https://github.com/hoefelsec/habitat/releases/latest) on your phone, or build it yourself (below).
+1. Download the `Habitat-<version>.apk` file from the [latest release](https://github.com/hoefelsec/habitat/releases/latest) on your phone, or build it yourself (below).
 2. Open it on your phone and allow installing from that source when Android asks.
 3. Press the home button and choose **Habitat** as the home app, or open
    Settings (hold the clock) and use **Home app, Choose**.
 
-The [User guide](docs/USER_GUIDE.md) walks through every screen and gesture.
+The [User guide](docs/USER_GUIDE.md) walks through every screen and gesture. What changed in each version is in [CHANGELOG.md](CHANGELOG.md). Updates install over the old version and keep your data.
 
 ## Build
 

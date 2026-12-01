@@ -28,6 +28,25 @@ class TasksTest {
         assertTrue(Tasks.dueOn(s, "2026-11-25").isEmpty())
     }
 
+    @Test fun laterDaysShowEachDateOfTheSchedule() {
+        // Trash on Mondays and Thursdays, a haircut on Tuesday the 24th.
+        var s = add(Task("t", "Trash", repeat = Tasks.WEEKDAYS, date = today, weekdays = listOf(1, 4)))
+        s = Tasks.add(s, Task("cut", "Haircut", date = "2026-11-24", time = "15:00"), today)
+        assertEquals(listOf("Trash"), Tasks.onDay(s, "2026-11-23", today).map { it.title })
+        assertEquals(listOf("Haircut"), Tasks.onDay(s, "2026-11-24", today).map { it.title })
+        assertEquals(listOf("Trash"), Tasks.onDay(s, "2026-11-26", today).map { it.title })
+        assertTrue(Tasks.onDay(s, "2026-11-25", today).isEmpty())
+        // Today and earlier belong to the normal agenda.
+        assertTrue(Tasks.onDay(s, today, today).isEmpty())
+        assertEquals(setOf("2026-11-23", "2026-11-24", "2026-11-26", "2026-11-30"), Tasks.days(s, today, "2026-11-30", today))
+        // Moved from Monday to Tuesday: gone from Monday, shows on Tuesday, then Thursday as usual.
+        s = Tasks.postpone(s, "t", today)
+        assertEquals("2026-11-24", s.tasks.first { it.id == "t" }.next)
+        assertTrue(Tasks.onDay(s, "2026-11-23", today).isEmpty())
+        assertEquals(listOf("Trash", "Haircut"), Tasks.onDay(s, "2026-11-24", today).map { it.title })
+        assertTrue(Tasks.onDay(s, "2026-11-26", today).any { it.id == "t" })
+    }
+
     @Test fun anUndoneTaskStaysOnTheAgendaAsLate() {
         val s = add(Task("t", "Trash", date = today))
         assertEquals(1, Tasks.dueOn(s, "2026-11-23").size)
