@@ -58,9 +58,32 @@ object Tasks {
     /** What is on the agenda that day: due that day, or late from an earlier one. */
     fun dueOn(s: AppState, today: String): List<Task> = s.tasks.filter { val n = it.next; n != null && n <= today }
 
-    /** Not yet done and not due by `today`: shown in the full list only. */
-    fun upcoming(s: AppState, today: String): List<Task> =
-        s.tasks.filter { val n = it.next; n != null && n > today }.sortedWith(compareBy({ it.next }, { it.time ?: "" }))
+    /**
+     * What a later day will hold, for the day picker (asked for on 1 Dec 2026): a task on its
+     * pending date, and a recurring one on every date its schedule gives after that. Today
+     * and earlier days hold nothing here: today is [dueOn], and done ones keep no history.
+     */
+    fun onDay(s: AppState, day: String, today: String): List<Task> {
+        if (day <= today) return emptyList()
+        val d = day(day)
+        return s.tasks.filter { t ->
+            val n = t.next ?: return@filter false
+            n == day || (t.repeat != ONCE && n < day && occursOn(t, d))
+        }.sortedWith(compareBy({ it.time != null }, { it.time ?: "" }))
+    }
+
+    /** The days from `from` to `to` that hold a task: due or late today, or [onDay] later. */
+    fun days(s: AppState, from: String, to: String, today: String): Set<String> {
+        val out = mutableSetOf<String>()
+        if (today in from..to && dueOn(s, today).isNotEmpty()) out += today
+        var d = day(later(from, Game.addDays(today, 1)))
+        val last = day(to)
+        while (!d.isAfter(last)) {
+            if (onDay(s, d.toString(), today).isNotEmpty()) out += d.toString()
+            d = d.plusDays(1)
+        }
+        return out
+    }
 
     fun add(s: AppState, t: Task, today: String): AppState =
         s.copy(tasks = s.tasks + t.copy(createdAt = today, next = firstOnOrAfter(t, today) ?: t.date.takeIf { t.repeat == ONCE }))

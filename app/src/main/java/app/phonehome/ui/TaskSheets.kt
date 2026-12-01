@@ -209,36 +209,3 @@ fun TaskSheet(existing: Task?, model: HomeModel) {
         }
     }
 }
-
-/** Every task, by its next date. Tap one to edit it. */
-@Composable
-fun AllTasksSheet(s: AppState, model: HomeModel) {
-    val today = Game.ymd(LocalNow.current.toLocalDate())
-    val open = s.tasks.filter { it.next != null }.sortedWith(compareBy({ it.next }, { it.time ?: "" }))
-    val finished = s.tasks.filter { it.next == null }.sortedByDescending { it.doneAt }
-    Sheet({ model.showAllTasks = false }) {
-        Text("Tasks", style = txt(20.sp, 500))
-        if (s.tasks.isEmpty()) Text("No tasks yet. Add one with the + button on the agenda.", style = txt(13.sp, 400, Muted))
-        open.forEach { t -> TaskLine(t, shortDate(t.next!!, today) + (t.time?.let { ", ${Clock.show(it)}" } ?: ""), t.next < today) { model.showAllTasks = false; model.taskSheet = t.id } }
-        if (finished.isNotEmpty()) {
-            Spacer(Modifier.heightIn(min = 4.dp))
-            Label("Done")
-            finished.take(10).forEach { t -> TaskLine(t, t.doneAt?.let { "Done ${shortDate(it, today).lowercase()}" } ?: "Done", false) { model.showAllTasks = false; model.taskSheet = t.id } }
-        }
-    }
-}
-
-@Composable
-private fun TaskLine(t: Task, whenText: String, late: Boolean, onTap: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(rounded(14.dp)).clickable(role = Role.Button, onClick = onTap).heightIn(min = 52.dp).padding(horizontal = 6.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(t.title, style = txt(15.sp, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            repeatLabel(t).takeIf { it.isNotEmpty() }?.let { Text(it, style = txt(12.sp, 400, Muted)) }
-        }
-        Spacer(Modifier.width(10.dp))
-        Text(whenText, style = txt(12.sp, 500, if (late) Palette.Late else Muted))
-    }
-}

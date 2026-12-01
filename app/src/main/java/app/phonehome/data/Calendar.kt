@@ -64,4 +64,37 @@ class PhoneCalendarAgenda(private val context: Context) : AgendaSource {
         }
         return out.sortedWith(compareBy({ !it.allDay }, { it.start }))
     }
+
+    /** One query for the whole range instead of one per day. */
+    override fun daysWithEvents(from: LocalDate, to: LocalDate): Set<LocalDate> {
+        if (!hasPermission()) return emptySet()
+        val zone = ZoneId.systemDefault()
+        val start = from.atStartOfDay(zone)
+        val end = to.plusDays(1).atStartOfDay(zone)
+        val uri = Instances.CONTENT_URI.buildUpon().also {
+            ContentUris.appendId(it, start.minusDays(1).toInstant().toEpochMilli())
+            ContentUris.appendId(it, end.plusDays(1).toInstant().toEpochMilli())
+        }.build()
+        val out = mutableSetOf<LocalDate>()
+        runCatching {
+            context.contentResolver.query(uri, arrayOf(Instances.BEGIN, Instances.END, Instances.ALL_DAY), "${Instances.VISIBLE} = 1", null, null)?.use { c ->
+                while (c.moveToNext()) {
+                    val begin = c.getLong(0)
+                    val stop = c.getLong(1)
+                    // Same rules as eventsOn: all day ones by their UTC dates, the end exclusive.
+                    val (first, last) = if (c.getInt(2) == 1) {
+                        Instant.ofEpochMilli(begin).atZone(ZoneOffset.UTC).toLocalDate() to
+                            Instant.ofEpochMilli(stop).atZone(ZoneOffset.UTC).toLocalDate().minusDays(1)
+                    } else {
+                        Instant.ofEpochMilli(begin).atZone(zone).toLocalDate() to
+                            Instant.ofEpochMilli(maxOf(begin, stop - 1)).atZone(zone).toLocalDate()
+                    }
+                    var d = maxOf(first, from)
+                    val until = minOf(last, to)
+                    while (!d.isAfter(until)) { out += d; d = d.plusDays(1) }
+                }
+            }
+        }
+        return out
+    }
 }

@@ -38,6 +38,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import java.time.LocalDate
+import java.time.YearMonth
+import androidx.activity.compose.BackHandler
 import java.time.LocalTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -142,16 +144,25 @@ fun AgendaTab(model: HomeModel) {
     LaunchedEffect(now) { granted = model.agenda.hasPermission() }
     val date = now.toLocalDate()
     val today = Game.ymd(date)
-    var loaded by remember(date) { mutableStateOf(false) }
-    val events by produceState(emptyList<AgendaEvent>(), date, granted, version) {
-        value = withContext(Dispatchers.IO) { model.agenda.eventsOn(date) }
+    // Another day picked on the month grid: shown as if it were today, to look at only.
+    var picked by remember { mutableStateOf<LocalDate?>(null) }
+    var picking by remember { mutableStateOf(false) }
+    var month by remember { mutableStateOf(YearMonth.from(date)) }
+    val shown = picked?.takeIf { it != date } ?: date
+    val preview = shown != date
+    val shownYmd = Game.ymd(shown)
+    BackHandler(enabled = picking || preview) { if (picking) picking = false else picked = null }
+    var loaded by remember(shown) { mutableStateOf(false) }
+    val events by produceState(emptyList<AgendaEvent>(), shown, granted, version) {
+        value = withContext(Dispatchers.IO) { model.agenda.eventsOn(shown) }
         loaded = true
     }
     val nowMin = now.hour * 60 + now.minute
 
     // Swiped-away events are hidden; tasks show on their day and stay, in red, until done.
-    val items: List<Item> = events.filter { !Tasks.eventDone(state, it.key, today) }.map { EventItem(it) } +
-        Tasks.dueOn(state, today).map { TaskItem(it, it.next?.takeIf { n -> n < today }) }
+    val items: List<Item> = events.filter { !Tasks.eventDone(state, it.key, shownYmd) }.map { EventItem(it) } +
+        if (preview) Tasks.onDay(state, shownYmd, today).map { TaskItem(it, null) }
+        else Tasks.dueOn(state, today).map { TaskItem(it, it.next?.takeIf { n -> n < today }) }
     // Tasks left from earlier days sit on top, oldest first, above a separator (decided
     // 20 Nov 2026: A, they stay in red until he swipes them).
     val late = items.filter { (it as? TaskItem)?.lateSince != null }
@@ -160,13 +171,20 @@ fun AgendaTab(model: HomeModel) {
     val allDay = todays.filter { it.allDay }.sortedBy { it is EventItem }
     val timed = todays.filter { !it.allDay }.sortedBy { it.startMin }
     val rows = late + allDay + timed
-    val upcoming = Tasks.upcoming(state, today)
+
+    // The dots on the month grid: the six weeks it shows, events and tasks alike.
+    val grid = gridDays(month)
+    val eventDays by produceState(emptySet<LocalDate>(), month, granted, version) {
+        value = withContext(Dispatchers.IO) { model.agenda.daysWithEvents(grid.first(), grid.last()) }
+    }
+    val busy = eventDays + Tasks.days(state, Game.ymd(grid.first()), Game.ymd(grid.last()), today).map { LocalDate.parse(it) }
 
     // Open on what is happening now, once a day, not after every swipe.
     val list = rememberLazyListState()
     var scrolledFor by remember { mutableStateOf<LocalDate?>(null) }
-    LaunchedEffect(loaded, date) {
-        if (!loaded || scrolledFor == date) return@LaunchedEffect
+    LaunchedEffect(shown) { if (preview) list.scrollToItem(0) }
+    LaunchedEffect(loaded, date, preview) {
+        if (!loaded || preview || scrolledFor == date) return@LaunchedEffect
         scrolledFor = date
         val first = rows.indexOfFirst { !it.allDay && Tasks.urgency(it.startMin, end(it), nowMin) != Tasks.Urgency.Late }
         if (first > late.size + allDay.size) list.scrollToItem(first - 1)
@@ -180,12 +198,42 @@ fun AgendaTab(model: HomeModel) {
     Glass(Modifier.fillMaxSize(), radius = 24.dp) {
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp)) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    // With tasks left from earlier days the card starts on the oldest one's day.
-                    Label((late.firstOrNull() as? TaskItem)?.lateSince?.let { shortDate(it, today) } ?: "Today")
-                    Label(if (rows.size == 1) "1 thing" else "${rows.size} things")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    // Tap the day to open the month grid. With tasks left from earlier days the
+                    // card starts on the oldest one's day.
+                    val dayText = if (preview) shortDate(shownYmd, today)
+                        else (late.firstOrNull() as? TaskItem)?.lateSince?.let { shortDate(it, today) } ?: "Today"
+                    Row(
+                        Modifier.clip(rounded(12.dp)).clickable(role = Role.Button, onClickLabel = if (picking) "Close the calendar" else "Open the calendar") {
+                            if (!picking) month = YearMonth.from(shown)
+                            picking = !picking
+                        }.heightIn(min = 36.dp).padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Label(dayText, color = if (preview || picking) theme.accentLight else Muted)
+                    }
+                    if (preview) {
+                        Text(
+                            "Back to today",
+                            style = txt(12.sp, 600, theme.accentLight),
+                            modifier = Modifier.clip(rounded(12.dp)).clickable(role = Role.Button) { picked = null; picking = false }
+                                .heightIn(min = 36.dp).padding(horizontal = 4.dp, vertical = 9.dp),
+                        )
+                    } else Label(if (rows.size == 1) "1 thing" else "${rows.size} things", Modifier.padding(horizontal = 4.dp))
                 }
-                Spacer(Modifier.height(8.dp))
+                if (picking) {
+                    DayPicker(
+                        month = month,
+                        today = date,
+                        selected = shown,
+                        busy = busy,
+                        onMonth = { month = it },
+                        onPick = { picked = it.takeIf { d -> d != date }; picking = false },
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    Box(Modifier.fillMaxWidth().padding(vertical = 6.dp).height(1.dp).background(Hairline))
+                }
+                Spacer(Modifier.height(4.dp))
                 if (!granted) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
@@ -204,7 +252,7 @@ fun AgendaTab(model: HomeModel) {
                     Spacer(Modifier.height(8.dp))
                 }
                 if (rows.isEmpty() && (loaded || !granted)) {
-                    Text("Nothing left for today.", style = txt(14.sp, 400, Muted), modifier = Modifier.padding(8.dp))
+                    Text(if (preview) "Nothing on this day." else "Nothing left for today.", style = txt(14.sp, 400, Muted), modifier = Modifier.padding(8.dp))
                 }
                 LazyColumn(state = list, contentPadding = PaddingValues(bottom = 76.dp)) {
                     items(rows, key = { it.key }) { item ->
@@ -220,7 +268,13 @@ fun AgendaTab(model: HomeModel) {
                                 }
                             }
                             if (divider) Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(1.dp).background(Hairline))
-                            SwipeRow(
+                            // Other days are to look at: no swipes, no colours, no "now"; a task still opens on tap.
+                            if (preview) when (item) {
+                                is EventItem -> if (item.allDay) AllDayRow(item.e.title, item.e.location, Tasks.Urgency.None) else EventRow(item.e, null, Tasks.Urgency.None)
+                                is TaskItem -> if (item.allDay) {
+                                    AllDayRow(item.t.title, repeatLabel(item.t), Tasks.Urgency.None, task = true) { model.taskSheet = item.t.id }
+                                } else TaskRow(item.t, false, Tasks.Urgency.None, Int.MAX_VALUE) { model.taskSheet = item.t.id }
+                            } else SwipeRow(
                                 canMove = item is TaskItem,
                                 onDone = {
                                     when (item) {
@@ -237,18 +291,6 @@ fun AgendaTab(model: HomeModel) {
                                         AllDayRow(item.t.title, repeatLabel(item.t), urgency, task = true) { model.taskSheet = item.t.id }
                                     } else TaskRow(item.t, item.lateSince != null, urgency, nowMin) { model.taskSheet = item.t.id }
                                 }
-                            }
-                        }
-                    }
-                    if (upcoming.isNotEmpty() || state.tasks.isNotEmpty()) {
-                        item(key = "all") {
-                            Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.CenterStart) {
-                                Text(
-                                    if (upcoming.isEmpty()) "All tasks" else if (upcoming.size == 1) "1 task coming up" else "${upcoming.size} tasks coming up",
-                                    style = txt(12.sp, 600, theme.accentLight),
-                                    modifier = Modifier.clip(rounded(14.dp)).clickable(role = Role.Button) { model.showAllTasks = true }
-                                        .heightIn(min = 44.dp).padding(horizontal = 6.dp, vertical = 13.dp),
-                                )
                             }
                         }
                     }
@@ -397,11 +439,11 @@ private fun TaskRow(t: Task, late: Boolean, u: Tasks.Urgency, nowMin: Int, onTap
 }
 
 @Composable
-private fun EventRow(e: AgendaEvent, t: LocalTime, u: Tasks.Urgency) {
+private fun EventRow(e: AgendaEvent, t: LocalTime?, u: Tasks.Urgency) {
     val theme = LocalLauncherTheme.current
     val c = u.color()
-    val nowIn = t >= e.start && t < e.end
-    if (nowIn) {
+    val nowIn = t != null && t >= e.start && t < e.end
+    if (nowIn && t != null) {
         val total = Duration.between(e.start, e.end).toMinutes().coerceAtLeast(1)
         val left = Duration.between(t, e.end).toMinutes().coerceAtLeast(0)
         val tint = c ?: theme.accent
@@ -456,7 +498,7 @@ private fun EventRow(e: AgendaEvent, t: LocalTime, u: Tasks.Urgency) {
                 Spacer(Modifier.height(2.dp))
                 Text(e.location, style = txt(12.sp, 400, Muted), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (e.start > t) {
+            if (t != null && e.start > t) {
                 val inMin = Duration.between(t, e.start).toMinutes()
                 Spacer(Modifier.height(2.dp))
                 Text("in ${minutes(inMin)}", style = txt(11.sp, 500, c ?: theme.accentLight))

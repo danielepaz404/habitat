@@ -113,7 +113,6 @@ fun HomeScreen(model: HomeModel) {
             }
             model.habitSheet?.let { id -> state.habits.firstOrNull { it.id == id }?.let { HabitSheet(it, state, model) } }
             if (model.addingHabit) AddHabitSheet(model)
-            if (model.showAllTasks) AllTasksSheet(state, model)
             model.taskSheet?.let { id -> if (id.isEmpty()) TaskSheet(null, model) else state.tasks.firstOrNull { it.id == id }?.let { TaskSheet(it, model) } }
             model.folderIconFor?.let { FolderIconSheet(it, model) }
             model.costFor?.let { id -> state.quests.firstOrNull { it.id == id }?.let { CostSheet(it, model) } }

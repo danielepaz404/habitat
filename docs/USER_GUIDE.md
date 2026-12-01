@@ -113,6 +113,16 @@ unfinished yesterday: "Did you finish X yesterday?"
 The Agenda tab lists today's calendar events and your own tasks, in time order. Whole-day
 items sit at the top.
 
+### Other days
+
+Tap **Today** at the top of the agenda to open a month calendar. Days with events or tasks have
+a dot under them, today is in the accent colour, and the arrows change the month. Tap a day to
+see its agenda the way today's looks. It is only to look at: no swipes, no colours, and tasks
+still open on tap. **Back to today** (or the back gesture) returns to today.
+
+Later days show each date a recurring task falls on. Earlier days show calendar events only,
+since done tasks keep no history.
+
 ### Tasks
 
 Tasks are things that are not on your calendar: taking out the trash, a haircut, washing the
@@ -126,8 +136,8 @@ bedsheets. Tap **+** at the bottom right to add one.
 | Monthly | The 5th of each month (short months use their last day) |
 | Yearly | Every 12 March (29 February falls on 28 February in other years) |
 
-Each task has a time or is whole-day. Tap a task to edit or delete it. **All tasks** at the
-end of the list shows every task by its next date.
+Each task has a time or is whole-day. Tap a task to edit or delete it. To find a task that is
+not due today, open the calendar (see Other days above) and pick one of its days.
 
 ### Swipes
 
